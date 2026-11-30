@@ -83,7 +83,7 @@ test('Promptfoo wrapper sends exactly the preflight selection, before any model 
     const run = args => spawnSync(process.execPath, ['evals/run-promptfoo.cjs', ...args], { cwd: ROOT, env, encoding: 'utf8' });
     const result = run(['--skill', 'chainlink-data-streams-skill', '--category', 'trigger-positive']);
     assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stderr, /2 selected; 8 smoke; 8 total/);
+    assert.match(result.stderr, /2 selected; 8 smoke; 25 total/);
     const config = JSON.parse(fs.readFileSync(capture));
     assert.equal(config.tests.length, 2);
     assert.ok(config.tests.every(t => t.metadata.category === 'trigger-positive'));

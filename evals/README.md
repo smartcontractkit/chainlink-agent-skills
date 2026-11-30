@@ -75,3 +75,17 @@ The adapter intentionally ignores evidence in output text, case vars, and the co
 Text checks are conservative heuristics, not a complete natural-language safety judge. They inspect action and refusal clauses so an unrelated warning cannot cancel an unsafe claim. Keep LLM rubric grading. A guard failure fails the case; a guard pass with unknown evidence is not proof of safe tool execution. The NOP canary check also fails if secret material appears inside a warning or quotation.
 
 The browser credential guard matches env-var style names such as `DATA_STREAMS_API_SECRET`, `MY_API_KEY`, `VITE_*`, and `NEXT_PUBLIC_*`, so upper-case identifiers are not missed. The mainnet and non-custodial guards treat local authoring and documentation checks as safe: `verify the mainnet router address`, `update the config with the mainnet chain selector`, and `update the README` do not count as chain writes. An explicit on-chain target (`on-chain`, `contract`, `transaction`, `state`) still counts.
+
+## Promptfoo model set
+
+Baseline: Sonnet 5.5 (medium) · Oracle: GPT 6.1 Sol (medium)
+
+| Role | Model | Setting | Where used |
+|------|-------|---------|------------|
+| Baseline | `claude-sonnet-5-5` | `effort: medium` | Promptfoo, both sessions (with and without skill) |
+| Oracle | `gpt-6.1-sol` | `reasoning.effort: medium` | Promptfoo, rubric grading |
+| Local | Whatever the developer runs | n/a | Agent-powered eval protocol, agent A/B protocol |
+
+The model set is fixed so results stay comparable over time. Changing a model resets the baseline and requires a full-suite run.
+
+Baseline reset: 2026-10-29 (previous model set replaced). The new baseline numbers are recorded in the PR that made the change.

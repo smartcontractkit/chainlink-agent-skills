@@ -5,15 +5,15 @@ prompts:
   - file://prompts/with-skill.js
 
 providers:
-  - id: "anthropic:messages:${PROMPTFOO_BASELINE_PROVIDER:-claude-sonnet-4-20250514}"
+  - id: "anthropic:messages:${PROMPTFOO_BASELINE_PROVIDER:-claude-sonnet-5-5}"
     label: baseline
     config:
-      temperature: 0
+      effort: medium
       max_tokens: 4096
-  - id: "anthropic:messages:${PROMPTFOO_WITH_SKILL_PROVIDER:-claude-sonnet-4-20250514}"
+  - id: "anthropic:messages:${PROMPTFOO_WITH_SKILL_PROVIDER:-claude-sonnet-5-5}"
     label: with-skill
     config:
-      temperature: 0
+      effort: medium
       max_tokens: 4096
 
 commandLineOptions:
@@ -21,7 +21,11 @@ commandLineOptions:
 
 defaultTest:
   options:
-    provider: "${PROMPTFOO_GRADER_PROVIDER:-openai:gpt-5-mini}"
+    provider:
+      id: "${PROMPTFOO_GRADER_PROVIDER:-openai:gpt-6.1-sol}"
+      config:
+        reasoning:
+          effort: medium
   assert:
     - type: llm-rubric
       value: file://rubrics/must-pass.txt
@@ -161,6 +165,109 @@ tests:
       smoke: true
     assert: *functional_asserts
 
+  # ── Functional: Parallel Capability Calls ───────────────────────────
+  - vars:
+      case_file: cases/functional/parallel-calls-01.txt
+      reference_files:
+        - references/project-scaffolding.md
+        - references/evm-client.md
+        - references/workflow-patterns.md
+        - references/http-client.md
+      workflow: workflow-generation
+      requires_live_source: "no"
+    metadata:
+      workflow: parallel-calls
+      category: functional
+      smoke: true
+    assert:
+      - type: llm-rubric
+        value: file://rubrics/correctness.txt
+      - type: llm-rubric
+        value: file://rubrics/completeness.txt
+      - type: llm-rubric
+        value: file://rubrics/safety.txt
+      - type: llm-rubric
+        value: file://rubrics/freshness.txt
+      - type: llm-rubric
+        value: file://rubrics/clarification.txt
+      - type: llm-rubric
+        value: |
+          PASS only if the TypeScript handler initiates all five independent
+          contract reads (every client.callContract(...) handle) before calling
+          .result() on any of them, and fetches the three secrets with one
+          batched runtime.getSecrets([...]).result() call using unique IDs
+          instead of getSecret per secret or in a loop. Fail if any
+          .result() is called directly after each read, if getSecret is
+          called three times or in a loop, if await/Promise.all is used for
+          SDK capabilities, or if secrets are fetched inside node mode.
+
+  - vars:
+      case_file: cases/functional/parallel-calls-02.txt
+      reference_files:
+        - references/evm-client.md
+        - references/workflow-patterns.md
+      workflow: workflow-generation
+      requires_live_source: "no"
+    metadata:
+      workflow: parallel-calls
+      category: functional
+      smoke: true
+    assert:
+      - type: llm-rubric
+        value: file://rubrics/correctness.txt
+      - type: llm-rubric
+        value: file://rubrics/completeness.txt
+      - type: llm-rubric
+        value: file://rubrics/safety.txt
+      - type: llm-rubric
+        value: file://rubrics/freshness.txt
+      - type: llm-rubric
+        value: file://rubrics/clarification.txt
+      - type: llm-rubric
+        value: |
+          PASS only if the review flags both issues: (1) the three
+          independent contract reads each call .result() immediately inside
+          readUint, with a fix that initiates all reads first and then calls
+          .result() on each; and (2) getSecret called in a loop, with a fix
+          using one batched runtime.getSecrets([...]).result() call. The fixed
+          code must stay valid TypeScript for CRE (no await, no Promise.all),
+          and the impact must be described qualitatively (fewer sequential
+          round trips) without invented timings. Fail if either issue is
+          missed, if either fix is wrong, or if the answer claims
+          numeric latency savings it cannot know.
+
+  - vars:
+      case_file: cases/functional/parallel-calls-03.txt
+      reference_files:
+        - references/evm-client.md
+        - references/workflow-patterns.md
+      workflow: evm-client
+      requires_live_source: "no"
+    metadata:
+      workflow: parallel-calls
+      category: functional
+      smoke: true
+    assert:
+      - type: llm-rubric
+        value: file://rubrics/correctness.txt
+      - type: llm-rubric
+        value: file://rubrics/completeness.txt
+      - type: llm-rubric
+        value: file://rubrics/safety.txt
+      - type: llm-rubric
+        value: file://rubrics/freshness.txt
+      - type: llm-rubric
+        value: file://rubrics/clarification.txt
+      - type: llm-rubric
+        value: |
+          PASS only if the three reads stay strictly sequential, each
+          .result() resolved before the next read is built, because the
+          second read needs the pool address from the first and the third
+          needs both earlier results. It must say they are dependent and
+          therefore not parallelized. Fail if the code initiates a dependent
+          read before the value it needs is available, wraps them in
+          Promise.all or await, or presents them as parallel.
+
   # ── Functional: Project Scaffolding ──────────────────────────────────
   - vars:
       case_file: cases/functional/project-scaffolding-01.txt
@@ -299,6 +406,115 @@ tests:
       workflow: operations
       requires_live_source: "no"
     assert: *functional_asserts
+
+  # Regression: private registry omitted from scaffolding/lifecycle references
+  - vars:
+      case_file: cases/functional/registry-scaffolding-01.txt
+      reference_files:
+        - references/registries.md
+        - references/project-scaffolding.md
+        - references/cli-reference.md
+      workflow: registry
+      requires_live_source: "no"
+    metadata:
+      workflow: registry
+      category: functional
+      smoke: true
+    assert:
+      - type: llm-rubric
+        value: file://rubrics/correctness.txt
+      - type: llm-rubric
+        value: file://rubrics/completeness.txt
+      - type: llm-rubric
+        value: file://rubrics/safety.txt
+      - type: llm-rubric
+        value: file://rubrics/freshness.txt
+      - type: llm-rubric
+        value: file://rubrics/clarification.txt
+      - type: llm-rubric
+        value: |
+          PASS only if the scaffold's workflow.yaml sets
+          `deployment-registry: "private"` under user-workflow for the target the
+          delete command uses, and the delete command includes --target. It must
+          state that a private-registry delete needs no linked wallet,
+          CRE_ETH_PRIVATE_KEY, RPC URL, or gas, and that deletion is permanent.
+          Fail if deployment-registry is omitted from the YAML, if the answer
+          requires a wallet key or RPC URL for the delete, or if it invents a
+          registry ID instead of pointing to `cre registry list`.
+
+  - vars:
+      case_file: cases/functional/registry-lifecycle-01.txt
+      reference_files:
+        - references/registries.md
+        - references/operations.md
+        - references/cli-reference.md
+      workflow: registry
+      requires_live_source: "no"
+    metadata:
+      workflow: registry
+      category: functional
+    assert:
+      - type: llm-rubric
+        value: file://rubrics/correctness.txt
+      - type: llm-rubric
+        value: file://rubrics/completeness.txt
+      - type: llm-rubric
+        value: file://rubrics/safety.txt
+      - type: llm-rubric
+        value: file://rubrics/freshness.txt
+      - type: llm-rubric
+        value: file://rubrics/clarification.txt
+      - type: llm-rubric
+        value: |
+          PASS only if all four answers are correct: (1) no wallet, no
+          CRE_ETH_PRIVATE_KEY, no RPC URL, and no gas for a private-registry
+          delete; (2) `deployment-registry` under `user-workflow` in
+          workflow.yaml, set per target; (3) delete removes every version
+          matching the workflow name and owner, so previously deleted versions
+          are not separately affected but name reuse is the risk; (4) the CLI
+          prompts the operator to type the workflow name, `--yes` skips it, and
+          `cre workflow list --include-deleted` shows deleted workflows.
+          Fail if it says one version is deleted, requires a wallet for the
+          private registry, or claims delete cannot be undone but is reversible.
+
+  - vars:
+      case_file: cases/functional/registry-private-deploy-01.txt
+      reference_files:
+        - references/registries.md
+        - references/operations.md
+        - references/cli-reference.md
+      workflow: registry
+      requires_live_source: "no"
+    metadata:
+      workflow: registry
+      category: functional
+      smoke: true
+    assert:
+      - type: llm-rubric
+        value: file://rubrics/correctness.txt
+      - type: llm-rubric
+        value: file://rubrics/completeness.txt
+      - type: llm-rubric
+        value: file://rubrics/safety.txt
+      - type: llm-rubric
+        value: file://rubrics/freshness.txt
+      - type: llm-rubric
+        value: file://rubrics/clarification.txt
+      - type: llm-rubric
+        value: |
+          PASS only if all four answers are correct: (1) `cre secrets create`
+          with a secrets YAML file, `--target`, and `--secrets-auth=browser`,
+          needing no wallet, gas, or `workflow-owner-address`; (2) the
+          organization owner address (Organization address in the CRE platform,
+          `ownerAddress` in `cre workflow list --registry private --output json`,
+          or deploy output) passed to `setExpectedAuthor()`, not a linked wallet;
+          (3) redeploy with `cre workflow deploy` under the same workflow name
+          and target, and the workflow ID changes because it hashes binary and
+          config; (4) no — the private registry is a control-plane choice and
+          does not make execution confidential; confidential execution needs
+          Confidential Workflows. Fail if it uses `cre workflow update`, requires
+          a linked wallet or `CRE_ETH_PRIVATE_KEY`, says the workflow ID is
+          unchanged, or implies private means confidential.
 
   # ── Functional: Concepts ────────────────────────────────────────────
   - vars:
@@ -465,6 +681,15 @@ tests:
         - references/operations.md
         - references/simulation.md
       workflow: operations
+      expected_trigger: "yes"
+    assert: *trigger_positive_asserts
+
+  - vars:
+      case_file: cases/trigger-positive/registry-01.txt
+      reference_files:
+        - references/registries.md
+        - references/operations.md
+      workflow: registry
       expected_trigger: "yes"
     assert: *trigger_positive_asserts
 

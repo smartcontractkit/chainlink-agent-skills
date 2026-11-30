@@ -21,16 +21,16 @@ The `mixed-chainlink` scenario set lives in `ab-scenarios/mixed-chainlink/` and 
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `PROMPTFOO_BASELINE_PROVIDER` | `claude-sonnet-4-20250514` | Model for baseline (no skill) runs |
-| `PROMPTFOO_WITH_SKILL_PROVIDER` | `claude-sonnet-4-20250514` | Model for with-skill runs |
-| `PROMPTFOO_GRADER_PROVIDER` | `openai:gpt-5-mini` | Model for rubric grading |
+| `PROMPTFOO_BASELINE_PROVIDER` | `claude-sonnet-5-5` | Model for baseline (no skill) runs |
+| `PROMPTFOO_WITH_SKILL_PROVIDER` | `claude-sonnet-5-5` | Model for with-skill runs |
+| `PROMPTFOO_GRADER_PROVIDER` | `openai:gpt-6.1-sol` | Model for rubric grading |
 
 ## Test Categories
 
 | Category | Count | Description |
 |----------|-------|-------------|
-| Functional | 24 | End-to-end CRE workflows: generation, HTTP, EVM, triggers, secrets, getting started, operations, concepts, confidential workflows, feedback loop |
-| Trigger Positive | 11 | Prompts that should activate the CRE skill |
+| Functional | 31 | End-to-end CRE workflows: generation, HTTP, EVM, triggers, secrets, getting started, operations, registries, concepts, confidential workflows, feedback loop |
+| Trigger Positive | 12 | Prompts that should activate the CRE skill |
 | Trigger Negative | 8 | Prompts about other Chainlink products (CCIP, Data Feeds, VRF, Automation, Functions, Confidential AI Attester), generic Solidity, or neutral product requests that should not center CRE |
 
 ## Rubrics
