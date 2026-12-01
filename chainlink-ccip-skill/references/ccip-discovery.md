@@ -16,13 +16,13 @@ The CCIP API (`https://api.ccip.chain.link/v2`) is the default and authoritative
 
 1. Establish mainnet or testnet; ask once if absent.
 2. Query `/v2/lanes` for the direct lane and confirm both chains via `/v2/chains`; a returned lane's `status` is the route state.
-3. Until that live API check succeeds, never answer “yes” or otherwise assert support and then qualify it as unverified; say that live support cannot be verified here, then try the matching Directory page as a fallback and name it. An inconclusive or unavailable source is not evidence of support.
+3. Until that live API check succeeds, never answer “yes” or otherwise assert support and then qualify it as unverified; try the matching Directory page as a fallback. If it answers, use it and cite it as the Directory fallback. Only if both the API and the Directory fail, say that live support cannot be verified here and name both sources. An inconclusive or unavailable source is not evidence of support.
 4. For token questions, distinguish: lane with unsupported token; missing lane; token supported only elsewhere.
 5. If the user asks only route existence/environment, answer only the facts the current source verified—do not add token lists, counts, selectors, addresses, commands, or performance.
 6. Never infer environment from names when the API can confirm it. Use CLI only as an additional check.
 7. Route latency/performance to [monitoring](ccip-monitoring.md).
 
-`GET /v2/tokens` defaults to `reviewedOnly=true`, which hides tokens not yet reviewed. A token missing from the default list is not proof it is unsupported: re-query with `reviewedOnly=false` (or by `address`) before answering. Report a hit with `isReviewed: false` as indexed but unreviewed, with its `remoteChains` `status`; never present it as reviewed or recommend it.
+`GET /v2/tokens` defaults to `reviewedOnly=true`, which hides tokens not yet reviewed. A token missing from the default list is not proof it is unsupported: re-query with `reviewedOnly=false` (or by `address`) before answering. Report a hit with `isReviewed: false` as indexed but unreviewed, with its `remoteChains` `status` (`expand=true`, or via `/v2/tokens/{chainSelector}/{tokenAddress}`); never present it as reviewed or recommend it.
 
 Re-check live questions; do not hardcode counts or availability. If CLI and API disagree, prefer the API and say so. If the API and the Directory fallback disagree, prefer the API and say so. Discovery is read-only and neither proves performance nor licenses guesses when the official source is inconclusive.
 
