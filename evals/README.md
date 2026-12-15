@@ -3,11 +3,12 @@
 This repo includes two local eval paths:
 
 - `evals/run-agent-eval.md` runs smoke/full evals through agent subagents without API keys.
-- `evals/run-agent-ab-test.md` compares baseline responses against skill-enabled responses using subagents, then aggregates wins, ties, regressions, and recommended skill changes.
+- `evals/run-agent-ab-test.md` compares baseline responses against skill-enabled responses using subagents and a blind judge, then reports wins, ties, regressions, and recommended skill changes per skill. By default it uses the `skillbench.yaml` prompts; it can also use named A/B scenario sets or promptfoo cases.
 
 For example:
 
 ```text
+Run an agent A/B test for all skills, both orders
 Run an agent A/B test for chainlink-cre-skill using mixed-chainlink
 Improve chainlink-cre-skill using agent A/B tests
 ```
