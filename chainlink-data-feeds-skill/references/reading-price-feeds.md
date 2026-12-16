@@ -14,7 +14,7 @@
 - Freshness Rules
 
 Use this file for any request that involves reading Chainlink price feed data on EVM chains, whether onchain via Solidity or offchain via JavaScript/Python.
-For price-reading implementation requests, emit the requested Solidity consumer or runnable Node.js script—not a description of one. Direct the user to verify the address on the official Chainlink Feed Addresses page (and registry when applicable), and include runtime `decimals()`, answer bounds, incomplete/future/stale `updatedAt` rejection, and applicable install, configuration, deployment, and run steps.
+For price-reading implementation requests, emit the requested Solidity consumer or runnable Node.js script—not a description of one. Direct the user to verify the address on the official Chainlink Feed Addresses page (and registry when applicable), and include runtime `decimals()`, answer and timestamp validation, and applicable setup and run steps. For price-sensitive decisions reject stale data using the application’s age limit.
 
 ## Trigger Conditions
 
@@ -100,7 +100,7 @@ Every consumer must include these checks:
 
 ## L2 Sequencer Uptime Check
 
-Required on Arbitrum, Optimism, Base, Scroll, and all other L2 rollups with a sequencer. If the sequencer is down, price feeds on the L2 are not updated and stale data can cause incorrect liquidations or trades.
+Use the uptime check on supported L2s before acting on a price. During an outage or recovery, stale prices and unequal transaction access can distort liquidations, trades, and other price-sensitive actions.
 
 The sequencer uptime feed uses `AggregatorV2V3Interface` (not `AggregatorV3Interface`).
 
@@ -115,7 +115,7 @@ contract DataConsumerWithSequencerCheck {
     AggregatorV3Interface internal immutable dataFeed;
     AggregatorV2V3Interface internal immutable sequencerUptimeFeed;
     uint256 public immutable maxAge;
-    uint256 public constant GRACE_PERIOD_TIME = 3600;
+    uint256 public immutable gracePeriod;
 
     error SequencerDown();
     error InvalidSequencerTimestamp();
@@ -125,17 +125,20 @@ contract DataConsumerWithSequencerCheck {
     constructor(
         address feedAddress,
         address sequencerFeedAddress,
-        uint256 maxAgeSeconds
+        uint256 maxAgeSeconds,
+        uint256 gracePeriodSeconds
     ) {
         require(
             feedAddress != address(0)
                 && sequencerFeedAddress != address(0)
-                && maxAgeSeconds != 0,
+                && maxAgeSeconds != 0
+                && gracePeriodSeconds != 0,
             "Invalid config"
         );
         dataFeed = AggregatorV3Interface(feedAddress);
         sequencerUptimeFeed = AggregatorV2V3Interface(sequencerFeedAddress);
         maxAge = maxAgeSeconds;
+        gracePeriod = gracePeriodSeconds;
     }
 
     function getLatestPrice()
@@ -149,7 +152,7 @@ contract DataConsumerWithSequencerCheck {
         if (startedAt == 0 || startedAt > block.timestamp) {
             revert InvalidSequencerTimestamp();
         }
-        if (block.timestamp - startedAt < GRACE_PERIOD_TIME) {
+        if (block.timestamp - startedAt < gracePeriod) {
             revert GracePeriodNotOver();
         }
 
@@ -168,40 +171,51 @@ Key details:
 
 - `answer == 0` means the sequencer is up. `answer == 1` means it is down.
 - `startedAt` from the uptime feed is the timestamp when the sequencer status last changed.
-- After sequencer recovery, enforce a grace period (typically 3600 seconds) before trusting price data. This prevents acting on prices that may be stale or manipulated immediately after the sequencer resumes.
+- Use 3600 seconds as a starting value for `gracePeriodSeconds`, consistent with Chainlink's example. Set the production window by chain and action. After the window, verify the price timestamp and bounds independently. [Chainlink L2 Sequencer Uptime Feeds](https://docs.chain.link/data-feeds/l2-sequencer-feeds)
 - Sequencer uptime feed proxy addresses are network-specific. Check the official L2 Sequencer Uptime Feeds documentation for the correct address per chain.
 
 ## Off-Chain Reading
 
-### ethers.js
+### TypeScript with ethers v6
 
-```javascript
-const { ethers } = require("ethers");
+Install `ethers@6` and `tsx` using `npm install ethers@6` and `npm install --save-dev tsx`. Save the script as `read-feed.ts`. Choose an RPC endpoint for the target network and verify the standard feed proxy for that network and pair. Run `RPC_URL="YOUR_RPC_URL" FEED_PROXY="YOUR_FEED_PROXY" npx tsx read-feed.ts`. The script needs no signer.
 
-const provider = new ethers.providers.JsonRpcProvider(RPC_URL);
+```typescript
+import { Contract, JsonRpcProvider, formatUnits } from "ethers";
 
-const ABI = [
-  "function latestRoundData() external view returns (uint80, int256, uint256, uint256, uint80)",
-  "function decimals() external view returns (uint8)",
-];
+async function main() {
+  const rpcUrl = process.env.RPC_URL;
+  const proxy = process.env.FEED_PROXY;
+  if (!rpcUrl || !proxy) throw new Error("Set RPC_URL and FEED_PROXY");
 
-const priceFeed = new ethers.Contract(FEED_ADDRESS, ABI, provider);
+  const provider = new JsonRpcProvider(rpcUrl);
+  const feed = new Contract(proxy, [
+    "function latestRoundData() view returns (uint80, int256, uint256, uint256, uint80)",
+    "function decimals() view returns (uint8)",
+  ], provider);
+  const block = await provider.getBlock("latest");
+  if (!block) throw new Error("Could not fetch latest block");
+  const blockTag = block.number;
+  const [[, answer, , updatedAt], decimals] = await Promise.all([
+    feed.latestRoundData({ blockTag }),
+    feed.decimals({ blockTag }),
+  ]);
 
-async function getPrice(maxAge) { // heartbeat + buffer for this feed
-  const [roundId, answer, startedAt, updatedAt, answeredInRound] =
-    await priceFeed.latestRoundData();
-  const decimals = await priceFeed.decimals();
-
-  const now = Math.floor(Date.now() / 1000);
-  const timestamp = updatedAt.toNumber();
-  if (!timestamp || timestamp > now || now - timestamp > maxAge) {
-    throw new Error("Stale or incomplete price data");
+  const blockTime = BigInt(block.timestamp);
+  if (answer <= 0n || updatedAt === 0n || updatedAt > blockTime) {
+    throw new Error("Invalid or incomplete price round");
   }
-  if (answer.lte(0)) throw new Error("Invalid price");
-
-  console.log(`Price: ${ethers.utils.formatUnits(answer, decimals)}`);
+  console.log(`Price: ${formatUnits(answer, decimals)}`);
+  console.log(`Updated at Unix time ${updatedAt}, ${blockTime - updatedAt}s before block ${blockTag}`);
 }
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
 ```
+
+For an automated price decision, require `blockTime - updatedAt <= maxAgeSeconds` with a positive, application-configured age limit in seconds based on the feed heartbeat and decision tolerance. Reject lagging RPC data before acting. On a supported L2, read the sequencer uptime feed at the same block and apply the sequencer and recovery guard before using the price. To switch feeds, change the network and standard proxy together and verify the new heartbeat. [Using Data Feeds on EVM Chains](https://docs.chain.link/data-feeds/using-data-feeds)
 
 ### web3.js
 
@@ -284,7 +298,7 @@ Always verify addresses against the official documentation before use. Feed addr
 For a failing consumer, return the complete applicable consumer above—not a fragment with undeclared feeds, thresholds, or errors—and map the observed failure:
 
 - `SequencerDown`: sequencer status is nonzero; wait for recovery.
-- `InvalidSequencerTimestamp` / `GracePeriodNotOver`: status time is zero/future, or the 3600-second grace period is active.
+- `InvalidSequencerTimestamp` / `GracePeriodNotOver`: status time is zero/future, or the configured grace period is active.
 - `InvalidPriceTimestamp` / `Stale price`: incomplete/future round, wrong max-age, deprecated feed, or wrong proxy/network.
 - `Invalid price`: non-positive answer or unsuitable feed; `latestRoundData()` reverting usually means a wrong address/network or non-feed contract.
 
@@ -299,7 +313,7 @@ For a failing consumer, return the complete applicable consumer above—not a fr
 
 ## Freshness Rules
 
-1. Feed addresses, heartbeat intervals, and deviation thresholds change over time. When generating code for a specific network and pair, verify the address and parameters against the official feed address pages.
+1. Feed addresses, heartbeat intervals, and deviation thresholds can change. Verify them on the official address page and configure the age limit for the chosen feed.
 2. The `AggregatorV3Interface` and `AggregatorV2V3Interface` contract interfaces are stable. Code patterns using these interfaces do not require re-verification.
 3. L2 sequencer uptime feed proxy addresses are network-specific and should be verified against the official L2 Sequencer Uptime Feeds documentation.
 4. When in doubt about whether a feed is still active, check the deprecation schedule at `https://docs.chain.link/data-feeds/deprecating-feeds.md`.

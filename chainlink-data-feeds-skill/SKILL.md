@@ -4,7 +4,7 @@ description: "Helps developers read Chainlink price feeds with AggregatorV3Inter
 license: MIT
 allowed-tools: Read WebFetch Write Edit
 metadata:
-  version: "0.0.10"
+  version: "0.0.11"
 ---
 
 # Chainlink Data Feeds Skill
@@ -30,14 +30,13 @@ Do not assume this skill is the only capability available.
 Hand CCIP/bridge, VRF, Automation, and Functions requests to their owning products exclusively, giving each product's standard next steps from general knowledge; emit no Data Feeds or weaker substitute and never improvise live constants.
 When a user requests Data Feeds code or operational steps, emit that deliverable in the response; never replace it with a status or completion summary.
 For MVR requests, choose the MVR route even when a live address, feed ID, or schema cannot be verified; use clearly marked placeholders for unverified values and continue with all requested design, consumer code, tests, and configuration instead of stopping at verification.
-Every SVR response must emit the exact standalone sentence `Complete the Chainlink compatibility form` before any onboarding or address-migration guidance.
 For a configuration-focused SVR protocol integration or migration, give concise configuration, onboarding, verification, and safety steps plus only the minimal address/configuration delta; do not emit a full consumer unless the user explicitly requests one. Keep auction mechanics high-level and exclude searcher-only selectors, WebSocket endpoints, signing instructions, and MEV-Share/Atlas bot implementation details unless the user explicitly asks to build or operate a searcher.
 
 ## Safety rules
 
-1. Validate `updatedAt` against the feed heartbeat; reject incomplete or stale rounds.
+1. Reject incomplete, future-dated, and stale rounds before using a price to make decisions. Set the age limit from the feed heartbeat and the application's tolerance. An inspection example can display the update time and age without applying a decision threshold.
 2. Call `decimals()` at runtime; never hardcode decimals.
-3. On L2, always use `AggregatorV2V3Interface` for the sequencer uptime feed—never `AggregatorV3Interface`; reject `answer != 0` and enforce the 3600-second recovery grace period.
+3. On supported L2s, gate price-sensitive actions with the sequencer uptime feed using `AggregatorV2V3Interface`. Reject nonzero status, invalid status timestamps, and recovery within the configured grace period. Use 3600 seconds as the example default and size the production window for the chain and action.
 4. Never use deprecated `answeredInRound` for freshness or other logic.
 5. For an implicit current-price Solidity getter, use the exact named-return form `returns (int256 price, uint8 decimals)`; declare `uint256 updatedAt;` first, then assign `(, price,, updatedAt,) = dataFeed.latestRoundData();`. Do not substitute an unnamed-return or alternate compiling tuple form.
 6. Warn that examples are unaudited and not for production; mainnet integrators own audits, dependencies, monitoring, circuit breakers, contingencies, and user risk disclosure.
@@ -57,5 +56,5 @@ For a configuration-focused SVR protocol integration or migration, give concise 
 - Read EVM proxies, not underlying aggregators.
 - Preserve the starter kit layout/README invariants; replace illustrations and tune heartbeat/mock values.
 - Use `AggregatorV3Interface` for single values, `IBundleAggregatorProxy` for MVR, and `AggregatorV2V3Interface` for sequencer uptime.
-- A live feed address in config must be copied from the official address page fetched in this turn. When that page lists more than one contract for the pair, use the contract for the product the user asked for. A normal price read uses the standard proxy, not an SVR, backup, or legacy proxy. If the page was not fetched, use a placeholder and say the address is unverified. Never present a remembered address as the verified current feed.
+- Verify the current proxy for the requested network, pair, and feed product using Chainlink’s official address list. Use a configurable placeholder when verification is unavailable.
 - Verify unknown feed IDs, schemas, parameters, and support.

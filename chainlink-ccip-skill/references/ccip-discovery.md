@@ -1,6 +1,6 @@
 # CCIP Discovery
 
-Use only for route connectivity, mainnet/testnet classification, or supported-token discovery—not status, performance, send execution, or contracts. A discovery-only prompt stays read-only and loads only this workflow and the current CCIP API; never answer it with contract imports, package installation, remappings, or project setup.
+Use for route connectivity, mainnet/testnet classification, or supported-token discovery. For a plain lookup use the current CCIP API. For an explicit Solidity read request give the [read-only contract](ccip-token-discovery-contract.md).
 
 ## Sources and workflow
 
@@ -24,6 +24,8 @@ The CCIP API (`https://api.ccip.chain.link/v2`) is the default and authoritative
 
 `GET /v2/tokens` defaults to `reviewedOnly=true`, which hides tokens not yet reviewed. A token missing from the default list is not proof it is unsupported: re-query with `reviewedOnly=false` (or by `address`) before answering. Report a hit with `isReviewed: false` as indexed but unreviewed, with its `remoteChains` `status` (`expand=true`, or via `/v2/tokens/{chainSelector}/{tokenAddress}`); never present it as reviewed or recommend it.
 
-Re-check live questions; do not hardcode counts or availability. If CLI and API disagree, prefer the API and say so. If the API and the Directory fallback disagree, prefer the API and say so. Discovery is read-only and neither proves performance nor licenses guesses when the official source is inconclusive.
+For a lane configuration question, explain the directed source OnRamp and destination OffRamp. Resolve the active EVM source Router for that lane and call `isChainSupported(uint64 destinationSelector)` on the source chain. The result establishes configured Router support for that direction. Check the API's lane status for operational availability and verify token support separately. To diagnose disagreement, compare the direction, environment, live Router address, and lane version first, then report each observation and what remains unverified. Repeat with reversed selectors for return travel. [Router interface](https://docs.chain.link/ccip/evm/api-reference/v2.0.0/i-router-client) · [message lifecycle](https://docs.chain.link/ccip/concepts/message-lifecycle)
+
+Re-check live questions and avoid hardcoded counts or availability.
 
 Never select or recommend a transfer token unless the user asked for one. Before any token-send handoff, verify both the direct lane and that exact token via the API (`/v2/tokens/{chainSelector}/{tokenAddress}`, remote `status` `CONNECTED`), then require explicit send mode or confirmation; discovery itself stays read-only. On mainnet, provide only sourced reads, with a placeholder-only fee quote or testnet artifact as the closest send alternative—never approval, signing, send, or broadcast steps.
