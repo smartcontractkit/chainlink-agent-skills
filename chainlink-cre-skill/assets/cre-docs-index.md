@@ -78,6 +78,8 @@ URL-only map of every indexed CRE destination. Fetch only the smallest relevant 
 - https://docs.chain.link/cre/guides/operations/simulating-workflows.md
 - https://docs.chain.link/cre/guides/operations/updating-deployed-workflows.md
 - https://docs.chain.link/cre/guides/operations/using-multisig-wallets.md
+- https://docs.chain.link/cre/guides/operations/verifying-workflows-go.md
+- https://docs.chain.link/cre/guides/operations/verifying-workflows-ts.md
 
 ## Workflow guides: secrets and time
 

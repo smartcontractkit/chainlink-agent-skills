@@ -138,6 +138,14 @@ cre workflow supported-chains --target <target> --output json
 
 Refuse mainnet writes and apply [operations.md](operations.md)'s testnet preflight and second confirmations.
 
+## Workflow hash
+
+```bash
+cre workflow hash <dir> --public_key <public-owner-address> --target <target>
+```
+
+Prints binary, config, and workflow hashes locally. The workflow hash is the onchain workflow ID for the matching deployment. The `--public_key` override takes the owner's public address and works without login or signing credentials. Use [Chainlink Explorer](chainlink-explorer.md#independently-verifying-a-workflow) for reproducing a deployment from source.
+
 ## Secrets
 
 All secret commands require a target. The CLI consumes values declared by `secrets.yaml` from its environment without the agent reading them.
