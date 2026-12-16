@@ -4,6 +4,7 @@
 
 - Decision and source map
 - Auditable sequence
+- Verify with a testnet transfer
 - CCIP 2.0 pools
 
 Use only to create or register a Cross-Chain Token (CCT), configure pools/rate limits, or add networks. Generic sender/receiver, discovery, and monitoring use their dedicated references.
@@ -15,7 +16,7 @@ Name this Chainlink CCIP CCT onboarding and verify source, destination, and main
 At the token stage, establish whether the token is new or existing and who controls token ownership and mint/burn authority. When the user asks for the simplest registration path, immediately offer **Chainlink Token Manager** before asking for route or authority details, then collect those facts to confirm it fits; otherwise choose Token Manager or the repository's official framework and burn-and-mint or lock-and-mint from those facts. At the registration stage, establish pool ownership and administrator permissions. Never guess the control model or authority.
 
 - overview: `https://docs.chain.link/ccip/concepts/cross-chain-token/overview.md`
-- registration/admin: `https://docs.chain.link/ccip/concepts/cross-chain-token/token-issuer-guide.md`
+- registration/admin: `https://docs.chain.link/ccip/concepts/cross-chain-token/evm/registration-administration`
 - Token Manager: `https://docs.chain.link/ccip/evm/tutorials/token-manager.md`
 - EOA burn/mint: `https://docs.chain.link/ccip/evm/tutorials/cross-chain-tokens/register-from-eoa-burn-mint-foundry.md`; Hardhat: `https://docs.chain.link/ccip/evm/tutorials/cross-chain-tokens/register-from-eoa-burn-mint-hardhat.md`
 - EOA lock/mint: `https://docs.chain.link/ccip/evm/tutorials/cross-chain-tokens/register-from-eoa-lock-mint-foundry.md`; Hardhat: `https://docs.chain.link/ccip/evm/tutorials/cross-chain-tokens/register-from-eoa-lock-mint-hardhat.md`
@@ -26,7 +27,7 @@ At the token stage, establish whether the token is new or existing and who contr
 
 1. Establish the source, destination, and testnet/mainnet environment, then verify the route and token support against the CCIP API — see [discovery](ccip-discovery.md) for the full workflow.
 2. At the current token or registration stage, offer Token Manager first when simplicity is requested; then establish only the authority facts needed to confirm it or choose the matching official Foundry/Hardhat flow.
-3. Explain the whole sequence, but request approval only for the current stage.
+3. Explain the registration, pool configuration, and verification sequence with symbolic inputs when the user is planning an integration. Request approval only for the current executable stage.
 4. After explicit approval, emit the [main preflight](../SKILL.md#boundary-and-preflight) for that step. Every CCT registration or administrative write artifact is signed and broadcast by the user outside this skill's runtime and must end, after all commands and steps, with exactly: “This skill never signs or sends. You must sign and broadcast from your own wallet.” Verify the result before preparing the next approved step.
 
 CCT registration and pool configuration require their own user-run approval and execution.
@@ -36,6 +37,10 @@ Rate-limit changes require a separate user-run approval and execution.
 Each additional-network configuration requires a separate user-run approval and execution.
 
 Keep ownership/admin authority explicit; use rate limits deliberately; prefer official administration over improvised scripts and the smallest safe rollout. Never collapse admin operations into an implicit action or proceed without required permission. Prepare write artifacts only for testnets; refuse mainnet write artifacts.
+
+## Verify with a testnet transfer
+
+After [registering and configuring the pools](#ccip-20-pools), verify the directed testnet lane and exact source token. Use the [token-only Solidity pattern](ccip-solidity-examples.md#concrete-senders) for message construction, fee quotation, approvals, and send. Track the message ID in [CCIP Explorer](https://ccip.chain.link/) and confirm receipt of the expected destination token. Verify the reverse direction separately when enabling round trips.
 
 ## CCIP 2.0 pools
 
@@ -68,6 +73,7 @@ Enable the optimizer (pools are close to the contract size limit). Look up Route
   - `LockReleaseTokenPool(IERC20 token, uint8 localTokenDecimals, address advancedPoolHooks, address rmnProxy, address router, address lockBox)`. Liquidity lives in `ERC20LockBox(address token)`; the lockbox owner authorizes the pool with `applyAuthorizedCallerUpdates(AuthorizedCallers.AuthorizedCallerArgs({addedCallers: pools, removedCallers: new address[](0)}))`.
   - Pass `address(0)` as `advancedPoolHooks` unless the token needs a hook (below). Token, decimals, RMN proxy, and lockbox are immutable.
 - Registration: `RegistryModuleOwnerCustom.registerAdminViaGetCCIPAdmin` / `registerAdminViaOwner` / `registerAccessControlDefaultAdmin` → `TokenAdminRegistry.acceptAdminRole(token)` → pool `applyChainUpdates` → `TokenAdminRegistry.setPool(token, pool)`. For burn/mint, grant the pool mint and burn roles first.
+- Pairing: use `applyChainUpdates` to configure each pool with the remote selector, encoded remote token and pool addresses, and directional rate limits. Read back the registry mapping and both pools before testing.
 - Rate limits: `setRateLimitConfig(RateLimitConfigArgs[])` with `fastFinality` false or true. A disabled default bucket (`isEnabled: false`) means unlimited, so keep it enabled; a disabled FTF bucket falls back to the default bucket. Removing a chain in `applyChainUpdates` wipes its remote pools and both buckets; prefer `addRemotePool` / `setRateLimitConfig`.
 - Destination gas: 2.0 pools set their own per-destination `destGasOverhead` in `applyTokenTransferFeeConfigUpdates`. It must cover the remote pool's `releaseOrMint`, including any inbound hook.
 - Token Manager docs predate 2.0 pools; do not claim it configures Fast Transfers, fees, or hooks.
