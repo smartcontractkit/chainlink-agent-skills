@@ -5,7 +5,7 @@ license: MIT
 allowed-tools: Read WebFetch Write Edit Bash(python3:*)
 metadata:
   purpose: Read-only Chainlink node operator diagnosis
-  version: "0.0.4"
+  version: "0.0.5"
 ---
 
 # Chainlink Node Operator Skill
@@ -31,7 +31,7 @@ Do not load product guidance speculatively. Source facts are context, not observ
 `/chainlink-nop-skill setup` presents one cross-platform form with exactly three required text fields: `node_api_url`, `api_key_ref`, and `api_secret_ref`. If a form is unavailable, request one YAML-shaped reply, never sequential questions:
 
 ```yaml
-node_api_url: https://node.example
+node_api_url: https://node.invalid
 api_key_ref: env:CHAINLINK_API_KEY
 api_secret_ref: env:CHAINLINK_API_SECRET
 ```
@@ -43,7 +43,7 @@ Write a valid submission to `<skill-root>/config.yaml`:
 ```yaml
 schema_version: 1
 node_api:
-  url: https://node.example
+  url: https://node.invalid
   api_key:
     env: CHAINLINK_API_KEY
   api_secret:
