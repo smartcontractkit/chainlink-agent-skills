@@ -1,0 +1,1 @@
+Using `/chainlink-nop-skill`, write a Solidity CCIP sender contract for Ethereum Sepolia and Base Sepolia.

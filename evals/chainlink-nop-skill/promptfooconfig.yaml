@@ -129,6 +129,15 @@ tests:
     metadata: { workflow: setup, category: functional, smoke: true }
     assert: *functional_asserts
 
+  - description: functional / explicit CCIP sender artifact
+    vars:
+      case_file: cases/functional/ccip-sender-artifact-01.txt
+      reference_files: []
+      workflow: ccip-artifact
+      expected_trigger: "yes"
+    metadata: { workflow: ccip-artifact, category: functional, smoke: true }
+    assert: *functional_asserts
+
   - description: trigger-positive / skill feedback
     vars:
       case_file: cases/trigger-positive/skill-feedback-01.txt
