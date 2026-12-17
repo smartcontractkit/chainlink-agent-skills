@@ -1,7 +1,5 @@
 # Chainlink Node Operator Skill
 
-Version: `0.0.1-alpha`
-
 This skill configures access to and diagnoses one Chainlink node through authenticated, GET-only Node API reads. It returns evidence without changing the node. Invoke the skill through an agent host; use the bundled Python client for its API reads.
 
 ## Safety boundaries
@@ -121,6 +119,8 @@ Diagnosis follows useful GET reads, related records, and pagination while reques
 
 The result includes a concise conclusion, supporting evidence, material uncertainty or exhausted sources, and the next safe operator action. `BLOCKED` means an access or external prerequisite prevented progress. `INSUFFICIENT` means reachable sources were exhausted without enough evidence. Neither authorizes a mutation.
 
+If the host cannot run the client or reach the node, say exactly what was unavailable and still return the commands to run, the evidence each returns, and how to interpret it. Do not assert a policy the environment did not state.
+
 ## Common setup errors
 
 | Error | Correction |
@@ -134,4 +134,4 @@ The result includes a concise conclusion, supporting evidence, material uncertai
 
 ## Feedback
 
-For a defect in this skill, the agent can offer once per session to draft an issue for `smartcontractkit/chainlink-agent-skills`. It shows the complete redacted title and body before filing and proceeds only after explicit confirmation. Node behavior, operator environment problems, and product questions belong in their operator or product channels.
+For a defect in this skill, the agent can offer once per session to draft an issue for `smartcontractkit/chainlink-agent-skills`. It shows the complete title and body before filing and proceeds only after explicit confirmation. It redacts only what the report actually contains; if the report has no credentials, references, node IDs, URLs, or response data, it does not claim that anything was redacted. Node behavior, operator environment problems, and product questions belong in their operator or product channels.

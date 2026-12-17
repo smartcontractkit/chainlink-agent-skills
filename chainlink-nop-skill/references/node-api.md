@@ -52,6 +52,21 @@ Use any relevant path allowed by the configured account.
 
 Authentication providers can add runtime routes. Use them only when authenticated, `GET`, relevant, and permitted.
 
+## Triage map
+
+Correlate across surfaces instead of listing them. Compare the last success with the first failure on the same job, chain, and sender.
+
+| Symptom | Read | Interpretation |
+|---|---|---|
+| Job not running or stuck | `/v2/jobs`, `/v2/jobs/:ID/runs` | Compare `state` and the newest run's task errors; a `suspended` or `errored` job never reaches its pipeline. |
+| Run fails at a task | `/v2/jobs/:ID/runs/:runID` | The failing task name and error identify the boundary: bridge, HTTP, EVM, or median. |
+| Bridge task fails | `/v2/bridge_types`, `/v2/bridge_types/:Name` | A missing registration is a config gap; a present registration points at the adapter or its endpoint. |
+| Transactions stuck or failing | `/v2/transactions`, `/v2/tx_attempts` | Cluster by chain, sender, and time; attempts show gas, nonce, and revert detail. |
+| Chain or node unhealthy | `/v2/chains`, `/v2/nodes`, `/readyz`, `/health` | Distinguishes node-wide readiness from one chain's RPC or node set. |
+| Config mismatch | `/v2/config`, `/v2/config/v2` | Compare effective settings with the expected values; never quote secret-bearing TOML. |
+
+A `401` means the node rejected the resolved credential, not that the node is unhealthy. A reference that cannot be resolved fails locally before any request. A `404` on a documented route usually means the installed version does not expose it; try the version-appropriate path before concluding the resource is absent.
+
 ## Sensitive operational data
 
 Bridges and external initiators can return URLs and tokens. Config, chain, and node responses can contain TOML. Jobs and runs can contain pipeline source, inputs, outputs, errors, results, and specs. Transaction attempts can contain signed raw transaction hex.
