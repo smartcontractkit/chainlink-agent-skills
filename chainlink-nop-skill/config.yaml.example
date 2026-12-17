@@ -1,6 +1,6 @@
 schema_version: 1
 node_api:
-  url: https://node.example
+  url: https://node.invalid
   api_key:
     env: CHAINLINK_API_KEY
   api_secret:

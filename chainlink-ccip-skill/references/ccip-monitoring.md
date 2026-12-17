@@ -1,6 +1,6 @@
 # CCIP Monitoring
 
-Use for message lookup/search, lifecycle explanation, lane performance, and failed-message diagnosis on every family including Solana/Aptos. Use [ccip-api.md](ccip-api.md) first: it owns parameters, response schemas, versioned status, cursor rules, errors, and retry behavior. CLI is for users asking for commands; SDK examples are for monitoring integrations; `https://ccip.chain.link/` is the interactive fallback.
+For a simple post-send lookup, give the [Explorer and receipt workflow](#find-the-message). Include API, CLI or SDK details only for a request for automation or that interface. For programmatic monitoring, verify paths and fields against the current versioned [CCIP API](ccip-api.md).
 
 Sources: tools aggregate `https://docs.chain.link/ccip/tools/llms.txt`; API `https://docs.chain.link/ccip/tools/api/`; CLI `https://docs.chain.link/ccip/tools/cli/`; debugging `https://docs.chain.link/ccip/tools/cli/guides/debugging-workflow`.
 
@@ -21,7 +21,14 @@ Use `--format json` for parsed CLI output. Normal lookup and monitoring report s
 
 ### Find the message
 
-A source OnRamp emits the ID; a send call does not return it directly. In the receipt find `CCIPSendRequested` (and `TokensSent` for transfers). The 32-byte ID is commonly `topics[1]`, but location depends on CCIP version. If log decoding is impractical, search the source transaction hash through the API, CLI `show`, or Explorer.
+1. Paste the CCIP message ID or source transaction hash into Explorer and select the correct message if the transaction sent several. Explain that source confirmation means CCIP accepted the send, verification or commitment can still be pending, and destination execution success means the delivery completed.
+2. If the ID was not recorded, check the source transaction receipt. Read the application's send event when it logs the message ID returned by `ccipSend`. Otherwise, decode the verified source OnRamp's event using its deployed ABI (`CCIPMessageSent` on 1.6/2.0 or `CCIPSendRequested` on 1.5). Indexed fields differ by version.
+3. Open the destination execution transaction from Explorer when available. On EVM, match the OffRamp's `ExecutionStateChanged` event to the exact message ID or read `getExecutionState(messageId)` on the identified destination OffRamp. The transaction can succeed while an individual message records `FAILURE`. On success, look for the receiver event or corresponding token receipt. If a fresh source transaction succeeded and the message is absent, allow for indexing lag and recheck.
+4. For a failed message, open the destination execution trace or the OffRamp event's return data if available. Find the failing invocation and decode its revert against the deployed ABI. If the receiver callback failed, check its gas limit, source selector and sender allowlist, and payload encoding. Check the originating revert before attributing a failure to the callback.
+
+[Tracking messages](https://docs.chain.link/ccip/tools/sdk/guides/tracking-messages) · [CCIP 2.0 EVM events](https://docs.chain.link/ccip/evm/api-reference/v2.0.0/events) · [Execution states and failure causes](https://docs.chain.link/ccip/concepts/manual-execution)
+
+### Programmatic lookup
 
 - ID: `GET /messages/{messageId}`.
 - Transaction: `GET /messages?sourceTransactionHash=<tx>`; this also handles several messages in one transaction.

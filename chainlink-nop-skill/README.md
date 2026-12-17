@@ -32,7 +32,7 @@ Setup presents one cross-platform form with exactly three required text fields:
 The references point to credentials held by the host. Do not enter a key or secret value in either field. If the host cannot show a multi-field form, reply once with:
 
 ```yaml
-node_api_url: https://node.example
+node_api_url: https://node.invalid
 api_key_ref: env:CHAINLINK_API_KEY
 api_secret_ref: env:CHAINLINK_API_SECRET
 ```
@@ -48,7 +48,7 @@ Update uses the same pre-filled form and atomically replaces the file after a va
 ```yaml
 schema_version: 1
 node_api:
-  url: https://node.example
+  url: https://node.invalid
   api_key:
     env: CHAINLINK_API_KEY
   api_secret:
