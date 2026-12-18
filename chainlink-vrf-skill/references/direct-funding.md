@@ -7,7 +7,7 @@
 - Funding and Accounting
 
 Use direct funding for one-off or infrequent requests that should not share a subscription. The consumer holds LINK or native coin and pays an estimated cost upfront when it requests; an underfunded call reverts. Prefer [`subscription.md`](subscription.md) for recurring requests.
-For a one-off or single-request consumer, permanently block a second request after the first succeeds: check `lastRequestId != 0` (or a dedicated used flag) before calling the wrapper and revert with `RequestAlreadyMade`. Omit that guard only when the user asks for recurring requests.
+Generate a reusable consumer by default. Add a permanent one-shot guard (`lastRequestId != 0` or a used flag, reverting with `RequestAlreadyMade`) only when the user explicitly asks for a contract that can never request twice.
 
 Official guide: https://docs.chain.link/vrf/v2-5/direct-funding/get-a-random-number.md
 
@@ -17,8 +17,8 @@ Official guide: https://docs.chain.link/vrf/v2-5/direct-funding/get-a-random-num
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
-import {VRFV2PlusWrapperConsumerBase} from "@chainlink/contracts/src/v0.8/vrf/dev/VRFV2PlusWrapperConsumerBase.sol";
-import {VRFV2PlusClient} from "@chainlink/contracts/src/v0.8/vrf/dev/libraries/VRFV2PlusClient.sol";
+import {VRFV2PlusWrapperConsumerBase} from "@chainlink/contracts/src/v0.8/vrf/VRFV2PlusWrapperConsumerBase.sol";
+import {VRFV2PlusClient} from "@chainlink/contracts/src/v0.8/vrf/libraries/VRFV2PlusClient.sol";
 import {ConfirmedOwner} from "@chainlink/contracts/src/v0.8/shared/access/ConfirmedOwner.sol";
 
 contract VRFDirectFundingConsumer is VRFV2PlusWrapperConsumerBase, ConfirmedOwner {
@@ -122,7 +122,7 @@ contract VRFDirectFundingConsumer is VRFV2PlusWrapperConsumerBase, ConfirmedOwne
 }
 ```
 
-Tune `callbackGasLimit` to measured callback work. `requestConfirmations` defaults to 3 but should reflect value at risk. `numWords` is 2 here and cannot exceed `VRFV2Wrapper.getConfig().maxNumWords`.
+Tune `callbackGasLimit` to measured callback work. `requestConfirmations` defaults to 3 here but should reflect value at risk, and it must be at least the coordinator's minimum for your network and funding method (0–3; read it from https://docs.chain.link/vrf/v2-5/supported-networks.md or the coordinator's `s_config()`). `numWords` is 2 here and cannot exceed `VRFV2Wrapper.getConfig().maxNumWords`.
 
 ## Differences from Subscriptions
 
