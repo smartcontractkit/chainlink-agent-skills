@@ -22,11 +22,11 @@ forge install openzeppelin/openzeppelin-contracts@v4.9.6
 
 `remappings.txt` expects Chainlink under `lib/chainlink-evm/`, OpenZeppelin v4.9.6 under `lib/openzeppelin-contracts/`, and forge-std under `lib/forge-std/`.
 
-The kit targets the current contracts release, where VRF v2.5 lives at `vrf/`. Releases 1.1.1–1.5.0 put the same contracts under `vrf/dev/`; if you stay on 1.x, add `dev/` to every VRF import and pin `@chainlink/contracts@1.5.0`. See [Dependencies](../../references/subscription.md#dependencies).
+The kit targets `contracts-v2.0.0`. To use `contracts-v1.5.0` with Foundry, install that tag and change the consumer base and client library imports to `vrf/dev/`. The script and test use `vrf/mocks/VRFCoordinatorV2_5Mock.sol` with either tag. See [Dependencies](../../references/subscription.md#dependencies).
 
 ## v2.5 Contract Rules
 
-The consumer inherits `VRFConsumerBaseV2Plus`, requests through `VRFV2PlusClient.RandomWordsRequest` with required `extraArgs`, stores its subscription ID as `uint256`, and receives `uint256[] calldata` in `fulfillRandomWords`. `ExtraArgsV1({nativePayment: false})` selects LINK; `true` selects the native coin. Fund the subscription with the selected asset.
+The consumer inherits `VRFConsumerBaseV2Plus`, requests through `VRFV2PlusClient.RandomWordsRequest`, stores its subscription ID as `uint256`, and receives `uint256[] calldata` in `fulfillRandomWords`. Encode `extraArgs` explicitly to select the payment asset. `ExtraArgsV1({nativePayment: false})` selects LINK and `true` selects the native coin. The subscription coordinator interprets empty `extraArgs` as LINK. Fund the subscription with the selected asset.
 
 Before a live deployment, create and fund a subscription at https://vrf.chain.link and add the deployed consumer as an approved consumer. Legacy `VRFConsumerBaseV2`, `uint64` IDs, and positional requests do not compile against current coordinators.
 
@@ -77,6 +77,6 @@ Tune these placeholders and explain the chosen values:
 
 - `callbackGasLimit = 100_000`: size for the callback from a measured worst case, not a per-word guess; see [Measure and Buffer `callbackGasLimit`](../../references/security-and-best-practices.md#10-measure-and-buffer-callbackgaslimit). Under-sizing loses the fulfillment.
 - `numWords = 2`: request only what is consumed, up to `VRFCoordinatorV2_5.MAX_NUM_WORDS`; one word can derive multiple values.
-- `requestConfirmations = 3`: raise for greater reorg risk or value at risk. Check the coordinator's minimum for your network and funding method first; it ranges from 0 to 3.
+- `requestConfirmations = 3`: raise for greater reorg risk or value at risk. Read the minimum from your subscription coordinator's `s_config()`.
 
 Reducing a word with `%` is biased unless the set size divides the word range; use rejection sampling when that bias matters.

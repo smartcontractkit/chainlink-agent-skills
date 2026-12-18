@@ -138,4 +138,4 @@ V2 and v2.5 coordinator addresses differ, and V2 subscriptions do not carry over
 | `uint64 to uint256 implicit conversion` | Convert every subscription ID declaration/argument to `uint256`. |
 | Wrapper base reports too many arguments | Remove the LINK address; the v2.5 wrapper constructor takes one argument. |
 | `Derived contract must override function "owner"` / `modifier "onlyOwner"` / `Event with same name` | `VRFConsumerBaseV2Plus` already inherits `ConfirmedOwner`; drop your own `Ownable`/`Owned` base and its `onlyOwner` modifier. |
-| `Source ... not found` for a `vrf/` path | The installed package is 1.x, which uses `vrf/dev/`; see [Dependencies](subscription.md#dependencies). |
+| `Source ... not found` for a `vrf/` path | Check the installed version and the specific contract path. For example, 1.5.0 uses `vrf/dev/` for the consumer bases and client library, and `vrf/mocks/` for the mock. See [Dependencies](subscription.md#dependencies). |

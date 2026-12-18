@@ -122,7 +122,7 @@ contract VRFDirectFundingConsumer is VRFV2PlusWrapperConsumerBase, ConfirmedOwne
 }
 ```
 
-Tune `callbackGasLimit` to measured callback work. `requestConfirmations` defaults to 3 here but should reflect value at risk, and it must be at least the coordinator's minimum for your network and funding method (0–3; read it from https://docs.chain.link/vrf/v2-5/supported-networks.md or the coordinator's `s_config()`). `numWords` is 2 here and cannot exceed `VRFV2Wrapper.getConfig().maxNumWords`.
+Tune `callbackGasLimit` to measured callback work. The example uses 3 for `requestConfirmations`. Choose a value based on the value at risk and the minimum enforced by the coordinator. Find the wrapper at https://docs.chain.link/vrf/v2-5/supported-networks.md, read its `s_vrfCoordinator()`, then read `minimumRequestConfirmations` from that coordinator's `s_config()`. The wrapper forwards the requested count to the coordinator. Choose a count that meets both the live coordinator minimum and the guidance in the direct-funding table. The example requests two words. The wrapper's `getConfig()` returns `maxNumWords` as its last value.
 
 ## Differences from Subscriptions
 

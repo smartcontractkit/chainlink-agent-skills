@@ -183,7 +183,7 @@ forge install smartcontractkit/chainlink-evm@contracts-v2.0.0
 remappings = ['@chainlink/contracts/=lib/chainlink-evm/contracts/']
 ```
 
-The import paths in this skill target that layout. Releases 1.1.1–1.5.0 put the same contracts under `vrf/dev/` instead; the contract names, structs, and callback signatures are identical, so only the path segment differs. If you must stay on 1.x, add `dev/` to every VRF import (`vrf/dev/VRFConsumerBaseV2Plus.sol`, `vrf/dev/libraries/VRFV2PlusClient.sol`) and pin `@chainlink/contracts@1.5.0`. Do not mix the two layouts in one project.
+The import paths in this skill target the 2.0.0 layout. If you use `@chainlink/contracts@1.5.0`, import the consumer bases and client library from `vrf/dev/`, for example `vrf/dev/VRFConsumerBaseV2Plus.sol` and `vrf/dev/libraries/VRFV2PlusClient.sol`. In both versions, import `VRFCoordinatorV2_5Mock` from `vrf/mocks/VRFCoordinatorV2_5Mock.sol`.
 
 Available tags: https://github.com/smartcontractkit/chainlink-evm/releases
 Follow the [official-dependency rule](security-and-best-practices.md#official-dependency-and-mock-coordinator-api); do not replace the installed package with copied source.
@@ -194,7 +194,7 @@ Follow the [official-dependency rule](security-and-best-practices.md#official-de
 |---|---|
 | `keyHash` | Gas lane and maximum fulfillment gas price. Copy a network value from [`supported-networks.md`](supported-networks.md); a higher lane tolerates more congestion at potentially higher cost. |
 | `callbackGasLimit` | Maximum callback gas. Simple storage is commonly 40,000–100,000; complex logic 200,000–500,000; absolute maximum 2,500,000. Under-sizing makes the callback revert, so measure and buffer it. |
-| `requestConfirmations` | Blocks waited before fulfillment. The minimum varies by network, testnet, and funding method (0–3), so read `minimumRequestConfirmations` from https://docs.chain.link/vrf/v2-5/supported-networks.md or the coordinator's public `s_config()` rather than assuming a value. Higher values trade latency for reorg resistance; 3–20 is common, and 20+ is justified by high value at risk. |
+| `requestConfirmations` | Blocks waited before fulfillment. Find your subscription coordinator at https://docs.chain.link/vrf/v2-5/supported-networks.md and read `minimumRequestConfirmations` from its public `s_config()`. Meet both that onchain minimum and the guidance in the subscription table. Higher values trade latency for reorg resistance; 3–20 is common, and 20+ is justified by high value at risk. |
 | `numWords` | Independent `uint256` values per request; maximum 500. Request only what the application consumes. |
 | `extraArgs` | v2.5 bytes encoding of `ExtraArgsV1`. `nativePayment: false` selects LINK; `true` selects the native coin. The subscription must hold the matching asset. Always encode it with `VRFV2PlusClient._argsToBytes(...)`: empty `extraArgs` is accepted but silently means LINK payment, and an unrecognized 4-byte tag reverts with `InvalidExtraArgsTag`. |
 
