@@ -2,8 +2,8 @@
 // An example of a consumer contract that relies on a VRF v2.5 subscription for funding.
 pragma solidity ^0.8.19;
 
-import {VRFConsumerBaseV2Plus} from "@chainlink/contracts/src/v0.8/vrf/dev/VRFConsumerBaseV2Plus.sol";
-import {VRFV2PlusClient} from "@chainlink/contracts/src/v0.8/vrf/dev/libraries/VRFV2PlusClient.sol";
+import {VRFConsumerBaseV2Plus} from "@chainlink/contracts/src/v0.8/vrf/VRFConsumerBaseV2Plus.sol";
+import {VRFV2PlusClient} from "@chainlink/contracts/src/v0.8/vrf/libraries/VRFV2PlusClient.sol";
 
 /**
  * @title VRFConsumerV2Plus
@@ -90,13 +90,15 @@ contract VRFConsumerV2Plus is VRFConsumerBaseV2Plus {
     /**
      * @notice Callback used by the VRF coordinator to deliver randomness.
      * @dev v2.5 requires the random words to be `calldata` (V2 used `memory`).
+     *      Never reverts: a reverting callback is not retried, so the request would be lost.
      * @param _requestId id of the request.
      * @param _randomWords array of random results from the VRF coordinator.
      */
     function fulfillRandomWords(uint256 _requestId, uint256[] calldata _randomWords) internal override {
-        require(s_requests[_requestId].exists, "request not found");
-        s_requests[_requestId].fulfilled = true;
-        s_requests[_requestId].randomWords = _randomWords;
+        RequestStatus storage request = s_requests[_requestId];
+        if (!request.exists || request.fulfilled || _randomWords.length == 0) return;
+        request.fulfilled = true;
+        request.randomWords = _randomWords;
         emit RequestFulfilled(_requestId, _randomWords);
     }
 

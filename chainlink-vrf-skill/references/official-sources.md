@@ -20,3 +20,5 @@ Package install:
 ```bash
 npm install @chainlink/contracts
 ```
+
+Import paths for the current package are in [subscription.md](subscription.md#dependencies).

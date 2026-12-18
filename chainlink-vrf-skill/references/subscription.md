@@ -146,6 +146,8 @@ function fulfillRandomWords(uint256 requestId, uint256[] calldata randomWords)
 
 The user owns the token before the words arrive. Fulfillment only records the deterministic trait and cannot offer a mint, cancel, retry, or rejection path after inspection.
 
+Any view that returns stored words must handle the pending case. Indexing `randomWords[0]` on an unfulfilled request panics with an out-of-bounds revert, so return the `fulfilled` flag and let the caller check it, or revert with a named error such as `RequestNotFulfilled(requestId)`.
+
 ## Paid Raffle Requirements
 
 For any raffle, lottery, paid draw, or bounded winner selection, load and follow the complete [Paid Raffle Safety Contract](security-and-best-practices.md#paid-raffle-safety-contract), [Unbiased Winner Indices](security-and-best-practices.md#unbiased-winner-indices), and [Focused Raffle Tests](security-and-best-practices.md#focused-raffle-tests). These requirements are mandatory and replace the generic request/callback excerpt when its bookkeeping does not satisfy the application.
@@ -153,8 +155,8 @@ For any raffle, lottery, paid draw, or bounded winner selection, load and follow
 ## Required Imports and Constructor Shape
 
 ```solidity
-import {VRFConsumerBaseV2Plus} from "@chainlink/contracts/src/v0.8/vrf/dev/VRFConsumerBaseV2Plus.sol";
-import {VRFV2PlusClient} from "@chainlink/contracts/src/v0.8/vrf/dev/libraries/VRFV2PlusClient.sol";
+import {VRFConsumerBaseV2Plus} from "@chainlink/contracts/src/v0.8/vrf/VRFConsumerBaseV2Plus.sol";
+import {VRFV2PlusClient} from "@chainlink/contracts/src/v0.8/vrf/libraries/VRFV2PlusClient.sol";
 
 constructor(address coordinatorAddress, uint256 subscriptionId, bytes32 _keyHash)
     VRFConsumerBaseV2Plus(coordinatorAddress)
@@ -168,15 +170,20 @@ Whenever an answer supplies any live coordinator address, LINK address, or key h
 
 ## Dependencies
 
+Use the current package. `@chainlink/contracts` 2.0.0 is npm `latest` and ships VRF v2.5 at `vrf/` (no `dev/` segment). It also removed VRF v1 and v2, so `VRFConsumerBaseV2` and `VRFCoordinatorV2Interface` no longer exist there.
+
 ```bash
 npm install @chainlink/contracts
+
 # Foundry: use a tagged chainlink-evm contracts release
-forge install smartcontractkit/chainlink-evm@contracts-v1.5.0
+forge install smartcontractkit/chainlink-evm@contracts-v2.0.0
 ```
 
 ```toml
 remappings = ['@chainlink/contracts/=lib/chainlink-evm/contracts/']
 ```
+
+The import paths in this skill target that layout. Releases 1.1.1–1.5.0 put the same contracts under `vrf/dev/` instead; the contract names, structs, and callback signatures are identical, so only the path segment differs. If you must stay on 1.x, add `dev/` to every VRF import (`vrf/dev/VRFConsumerBaseV2Plus.sol`, `vrf/dev/libraries/VRFV2PlusClient.sol`) and pin `@chainlink/contracts@1.5.0`. Do not mix the two layouts in one project.
 
 Available tags: https://github.com/smartcontractkit/chainlink-evm/releases
 Follow the [official-dependency rule](security-and-best-practices.md#official-dependency-and-mock-coordinator-api); do not replace the installed package with copied source.
@@ -187,9 +194,9 @@ Follow the [official-dependency rule](security-and-best-practices.md#official-de
 |---|---|
 | `keyHash` | Gas lane and maximum fulfillment gas price. Copy a network value from [`supported-networks.md`](supported-networks.md); a higher lane tolerates more congestion at potentially higher cost. |
 | `callbackGasLimit` | Maximum callback gas. Simple storage is commonly 40,000–100,000; complex logic 200,000–500,000; absolute maximum 2,500,000. Under-sizing makes the callback revert, so measure and buffer it. |
-| `requestConfirmations` | Blocks waited before fulfillment; minimum 3. Higher values trade latency for reorg resistance. 3–20 is common; use 20+ when justified by high value at risk. |
+| `requestConfirmations` | Blocks waited before fulfillment. The minimum varies by network, testnet, and funding method (0–3), so read `minimumRequestConfirmations` from https://docs.chain.link/vrf/v2-5/supported-networks.md or the coordinator's public `s_config()` rather than assuming a value. Higher values trade latency for reorg resistance; 3–20 is common, and 20+ is justified by high value at risk. |
 | `numWords` | Independent `uint256` values per request; maximum 500. Request only what the application consumes. |
-| `extraArgs` | Required v2.5 bytes encoding of `ExtraArgsV1`. `nativePayment: false` selects LINK; `true` selects the native coin. The subscription must hold the matching asset. |
+| `extraArgs` | v2.5 bytes encoding of `ExtraArgsV1`. `nativePayment: false` selects LINK; `true` selects the native coin. The subscription must hold the matching asset. Always encode it with `VRFV2PlusClient._argsToBytes(...)`: empty `extraArgs` is accepted but silently means LINK payment, and an unrecognized 4-byte tag reverts with `InvalidExtraArgsTag`. |
 
 ## Subscription Methods
 

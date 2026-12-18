@@ -16,11 +16,13 @@ The test and script use `VRFCoordinatorV2_5Mock` from the dependency required by
 
 ```sh
 forge install foundry-rs/forge-std
-forge install smartcontractkit/chainlink-evm@contracts-v1.5.0
+forge install smartcontractkit/chainlink-evm@contracts-v2.0.0
 forge install openzeppelin/openzeppelin-contracts@v4.9.6
 ```
 
 `remappings.txt` expects Chainlink under `lib/chainlink-evm/`, OpenZeppelin v4.9.6 under `lib/openzeppelin-contracts/`, and forge-std under `lib/forge-std/`.
+
+The kit targets the current contracts release, where VRF v2.5 lives at `vrf/`. Releases 1.1.1–1.5.0 put the same contracts under `vrf/dev/`; if you stay on 1.x, add `dev/` to every VRF import and pin `@chainlink/contracts@1.5.0`. See [Dependencies](../../references/subscription.md#dependencies).
 
 ## v2.5 Contract Rules
 
@@ -53,6 +55,8 @@ SUBSCRIPTION_ID=<your-sub-id> \
   --rpc-url $SEPOLIA_RPC_URL --private-key $PRIVATE_KEY --broadcast
 ```
 
+The tests cover the request path, mock fulfillment, the request event, owner-only access, and two callback invariants: a repeated fulfillment is ignored rather than reverting or overwriting the stored words, and a callback for an unknown `requestId` is ignored. Keep those two when you adapt the template; they are what make the callback safe against the coordinator's non-retrying delivery.
+
 ## Adapt the Template
 
 Preserve these protocol requirements:
@@ -71,8 +75,8 @@ Replace these illustrative choices when the application differs:
 
 Tune these placeholders and explain the chosen values:
 
-- `callbackGasLimit = 100_000`: size for the callback, roughly 20,000 gas per stored word plus application work. Under-sizing loses the fulfillment.
+- `callbackGasLimit = 100_000`: size for the callback from a measured worst case, not a per-word guess; see [Measure and Buffer `callbackGasLimit`](../../references/security-and-best-practices.md#10-measure-and-buffer-callbackgaslimit). Under-sizing loses the fulfillment.
 - `numWords = 2`: request only what is consumed, up to `VRFCoordinatorV2_5.MAX_NUM_WORDS`; one word can derive multiple values.
-- `requestConfirmations = 3`: raise for greater reorg risk or value at risk.
+- `requestConfirmations = 3`: raise for greater reorg risk or value at risk. Check the coordinator's minimum for your network and funding method first; it ranges from 0 to 3.
 
 Reducing a word with `%` is biased unless the set size divides the word range; use rejection sampling when that bias matters.
