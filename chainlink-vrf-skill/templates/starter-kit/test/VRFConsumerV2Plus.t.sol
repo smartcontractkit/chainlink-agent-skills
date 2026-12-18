@@ -61,4 +61,28 @@ contract VRFConsumerV2PlusTest is Test {
         vm.expectRevert();
         consumer.requestRandomWords(false);
     }
+
+    function testFulfillmentIsIdempotent() public {
+        uint256 requestId = consumer.requestRandomWords(false);
+        coordinator.fulfillRandomWords(requestId, address(consumer));
+        (, uint256[] memory first) = consumer.getRequestStatus(requestId);
+
+        // A repeated callback must not revert and must not overwrite the stored words.
+        uint256[] memory again = new uint256[](consumer.numWords());
+        again[0] = type(uint256).max;
+        vm.prank(address(coordinator));
+        consumer.rawFulfillRandomWords(requestId, again);
+
+        (, uint256[] memory second) = consumer.getRequestStatus(requestId);
+        assertEq(second.length, first.length);
+        assertEq(second[0], first[0]);
+    }
+
+    function testUnknownRequestFulfillmentDoesNotRevert() public {
+        // A callback for a request this consumer never made must be ignored, not reverted.
+        uint256[] memory words = new uint256[](1);
+        words[0] = 42;
+        vm.prank(address(coordinator));
+        consumer.rawFulfillRandomWords(999, words);
+    }
 }
