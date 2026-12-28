@@ -18,6 +18,8 @@ Each skill tracks its own version in its `SKILL.md` frontmatter under `metadata.
 
 **When you modify any file within a skill directory, bump that skill's patch version** (the `0.0.x` component) in its `SKILL.md` frontmatter. Only bump the skill that was actually changed. Do not bump versions for other skills that were not touched.
 
+**One bump per skill per PR:** if a skill already has a bumped patch version in the current PR/branch, do not bump it again for follow-up changes. The bump applies once per skill per PR, not once per individual change or file.
+
 ## Skill Format
 
 Skills follow the [Agent Skills specification](https://agentskills.io/specification). The `SKILL.md` frontmatter must include:

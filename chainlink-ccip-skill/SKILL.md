@@ -13,12 +13,12 @@ metadata:
 ## Progressive Disclosure
 
 **Gate:** Bare `Chainlink Local` (cross-product) and bare `CCT` are never CCIP ownership alone. Without explicit CCIP signal, ask which product and stop before CCIP docs, repo/contract/config/test collection, or workflow. Within this already-activated CCIP skill, however, a local simulator test request in an established Hardhat or Foundry repository is sufficient CCIP intent: do not ask a generic product question; activate Chainlink Local's no-fork `CCIPLocalSimulator` in that repository's framework. Non-CCIP bridges stay outside CCIP routing: do not introduce CCIP imports, contracts, preflight, or workflow. For a requested mainnet write artifact, including a write request that names production chains without a testnet signal, say exactly **“I refuse mainnet write artifacts; testnet only.”** Then offer only read-only or product-specific testnet guidance. Other/generic: answer plainly.
-Use the matching reference. Use tools for route and token lookups, and Solidity when the user needs on-chain integration. Include message tracking in transfer workflows. For an ambiguous EVM messaging contract, start with data-only messaging and constructor-supplied configuration.
+Use the matching reference. Use tools for route and token lookups, and Solidity when the user needs on-chain integration. A complete transfer workflow ends with post-transfer message/status monitoring through the CCIP API or CLI; never leave monitoring as an optional follow-up. For an ambiguous EVM messaging contract, start with data-only messaging and constructor-supplied configuration.
 For any request outside this skill's scope, answer wholly within the owning capability: preserve every user-supplied input, provide only that domain's safe standard next step from general knowledge, never name or negate the source product or skill, emit none of its references, templates, fields, preflight, implementation, tests, or other artifacts, stop applying all remaining instructions here, and end.
 
 | Trigger | Reference |
 |---|---|
-| Programmatic message status/search, lane inventory/latency, chain/contracts, verifiers, CCT token records, intent status; API/MCP schemas | [API](references/ccip-api.md) |
+| Live message status/search, lane inventory/latency, chain/contracts, verifiers, CCT token records, intent status; API/MCP schemas | [API](references/ccip-api.md) |
 | CCIP CLI/API/SDK, fee estimate, no-contract send or bridge | [Tools](references/ccip-tools.md) |
 | TypeScript fees, transfers, messaging, status, unsigned send | [SDK](references/ccip-sdk-examples.md) |
 | Route connectivity, network classification, supported tokens | [Discovery](references/ccip-discovery.md) |

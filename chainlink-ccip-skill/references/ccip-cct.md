@@ -40,7 +40,7 @@ Keep ownership/admin authority explicit; use rate limits deliberately; prefer of
 
 ## Verify with a testnet transfer
 
-After [registering and configuring the pools](#ccip-20-pools), verify the directed testnet lane and exact source token. Use the [token-only Solidity pattern](ccip-solidity-examples.md#concrete-senders) for message construction, fee quotation, approvals, and send. Track the message ID in [CCIP Explorer](https://ccip.chain.link/) and confirm receipt of the expected destination token. Verify the reverse direction separately when enabling round trips.
+After [registering and configuring the pools](#ccip-20-pools), verify the directed testnet lane and exact source token. Use the [token-only Solidity pattern](ccip-solidity-examples.md#concrete-senders) for message construction, fee quotation, approvals, and send. Track the message ID through the CCIP API (or the [CCIP Explorer](https://ccip.chain.link/) link for humans) and confirm receipt of the expected destination token. Verify the reverse direction separately when enabling round trips.
 
 ## CCIP 2.0 pools
 

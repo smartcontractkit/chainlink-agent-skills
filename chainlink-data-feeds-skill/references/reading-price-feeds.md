@@ -178,7 +178,7 @@ Key details:
 
 ### TypeScript with ethers v6
 
-Install `ethers@6` and `tsx` using `npm install ethers@6` and `npm install --save-dev tsx`. Save the script as `read-feed.ts`. Choose an RPC endpoint for the target network and verify the standard feed proxy for that network and pair. Run `RPC_URL="YOUR_RPC_URL" FEED_PROXY="YOUR_FEED_PROXY" npx tsx read-feed.ts`. The script needs no signer.
+Install `ethers@6` and `tsx` using `npm install ethers@6` and `npm install --save-dev tsx`. Save the script as `read-feed.ts`. Choose an RPC endpoint for the target network and verify the standard feed proxy for that network and pair. Run `RPC_URL="YOUR_RPC_URL" FEED_PROXY="YOUR_FEED_PROXY" MAX_AGE_SECONDS="YOUR_MAX_AGE" npx tsx read-feed.ts`. The script needs no signer.
 
 ```typescript
 import { Contract, JsonRpcProvider, formatUnits } from "ethers";
@@ -186,7 +186,11 @@ import { Contract, JsonRpcProvider, formatUnits } from "ethers";
 async function main() {
   const rpcUrl = process.env.RPC_URL;
   const proxy = process.env.FEED_PROXY;
+  const maxAge = Number(process.env.MAX_AGE_SECONDS);
   if (!rpcUrl || !proxy) throw new Error("Set RPC_URL and FEED_PROXY");
+  if (!Number.isInteger(maxAge) || maxAge <= 0) {
+    throw new Error("Set MAX_AGE_SECONDS to a positive integer from the feed heartbeat");
+  }
 
   const provider = new JsonRpcProvider(rpcUrl);
   const feed = new Contract(proxy, [
@@ -205,6 +209,9 @@ async function main() {
   if (answer <= 0n || updatedAt === 0n || updatedAt > blockTime) {
     throw new Error("Invalid or incomplete price round");
   }
+  if (blockTime - updatedAt > BigInt(maxAge)) {
+    throw new Error(`Stale price: updated ${blockTime - updatedAt}s before block ${blockTag}`);
+  }
   console.log(`Price: ${formatUnits(answer, decimals)}`);
   console.log(`Updated at Unix time ${updatedAt}, ${blockTime - updatedAt}s before block ${blockTag}`);
 }
@@ -215,7 +222,7 @@ main().catch((error) => {
 });
 ```
 
-For an automated price decision, require `blockTime - updatedAt <= maxAgeSeconds` with a positive, application-configured age limit in seconds based on the feed heartbeat and decision tolerance. Reject lagging RPC data before acting. On a supported L2, read the sequencer uptime feed at the same block and apply the sequencer and recovery guard before using the price. To switch feeds, change the network and standard proxy together and verify the new heartbeat. [Using Data Feeds on EVM Chains](https://docs.chain.link/data-feeds/using-data-feeds)
+Set `MAX_AGE_SECONDS` from the feed heartbeat plus a buffer for the application's decision tolerance. For a read-only inspection that only displays the update time and age, omit the stale check and the `MAX_AGE_SECONDS` requirement. Reject lagging RPC data before acting. On a supported L2, read the sequencer uptime feed at the same block and apply the sequencer and recovery guard before using the price. To switch feeds, change the network and standard proxy together and verify the new heartbeat. [Using Data Feeds on EVM Chains](https://docs.chain.link/data-feeds/using-data-feeds)
 
 ### web3.js
 

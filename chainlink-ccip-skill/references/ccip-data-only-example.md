@@ -86,6 +86,6 @@ contract OneLaneReceiver is CCIPReceiver {
 }
 ```
 
-Configure the source sender first with its Router, destination selector and tested callback gas limit. Configure the receiver with its own Router, the source selector and the deployed sender contract address. Quote with the exact receiver and payload. Pay the quoted amount in native currency from the owner wallet and requote if it changes. Track the message ID in Explorer and confirm the receiver event. Close the user's source answer with the wallet footer from the main boundary.
+Configure the source sender first with its Router, destination selector and tested callback gas limit. Configure the receiver with its own Router, the source selector and the deployed sender contract address. Quote with the exact receiver and payload. Pay the quoted amount in native currency from the owner wallet and requote if it changes. Track the message ID through the CCIP API (or the Explorer link for humans) and confirm the receiver event. Close the user's source answer with the wallet footer from the main boundary.
 
 [Arbitrary data tutorial](https://docs.chain.link/ccip/evm/tutorials/application-developers/send-arbitrary-data) · [Extra args](https://docs.chain.link/ccip/concepts/architecture/message-configuration-extraargs) · [CCIPReceiver](https://docs.chain.link/ccip/evm/api-reference/v2.0.0/ccip-receiver)
