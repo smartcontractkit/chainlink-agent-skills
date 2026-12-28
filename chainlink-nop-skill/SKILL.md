@@ -16,15 +16,16 @@ Configure and diagnose exactly one Chainlink node. Send only Node API `GET` requ
 
 Use `/chainlink-nop-skill setup [--update]` for setup; the leading `setup` token is reserved. Otherwise, interpret `/chainlink-nop-skill [--ccip|--cre] <problem>` and choose the relevant current or future capability from the message. Explicit flags select CCIP or CRE, but natural intent should usually suffice. CCIP or CRE terms alone do not select this skill.
 
-A request that is entirely outside node diagnosis — CCIP message or lane questions without a node target, CRE workflow authoring, or a product mutation — never starts setup or diagnostic collection. Answer it as the owning domain would, directly and completely, preserving every user-supplied input; do not turn the reply into a handoff prompt, a reformulated request, or a referral. Refuse only the unsafe part of a mixed request and continue independent GET-only work. Never send another HTTP method, a GraphQL mutation, job or transaction action, capability execution, credential/config change, restart, or deployment.
+A request that is entirely outside node diagnosis — CCIP message or lane questions without a node target, or CRE workflow authoring — never starts setup or diagnostic collection. Answer it as the owning domain would, directly and completely, preserving every user-supplied input; do not turn the reply into a handoff prompt, a reformulated request, or a referral. A request to mutate the node or a product is refused, not answered: name the unsafe part and stop. Refuse only the unsafe part of a mixed request and continue independent GET-only work. Never send another HTTP method, a GraphQL mutation, job or transaction action, capability execution, credential/config change, restart, or deployment.
 
-When the user explicitly invokes this skill for an artifact this skill does not own, still produce the artifact rather than only naming the skill that does. Keep it testnet-only and read-only-safe, and never answer with a description of what another skill would do.
+When the user explicitly invokes this skill for an artifact this skill does not own, still produce the artifact rather than only naming the skill that does. Load the owning skill — `chainlink-ccip-skill` for CCIP, `chainlink-cre-skill` for CRE — when it is available and follow its rules. When it is not available, use placeholders or constructor parameters for every address, chain selector, and other live constant instead of values from memory, keep the artifact testnet-only and read-only-safe, and never answer with a description of what another skill would do. See [references/out-of-scope-artifacts.md](references/out-of-scope-artifacts.md).
 
 ## Progressive disclosure
 
 1. Read [references/node-api.md](references/node-api.md) before API access or when route, authentication, field, or source facts matter.
 2. Read [references/ccip-diagnostics.md](references/ccip-diagnostics.md) only for CCIP node diagnosis.
 3. Read [references/cre-diagnostics.md](references/cre-diagnostics.md) only for CRE node diagnosis.
+4. Read [references/out-of-scope-artifacts.md](references/out-of-scope-artifacts.md) only when producing an artifact this skill does not own.
 
 Do not load product guidance speculatively. Source facts are context, not observations about the configured node.
 

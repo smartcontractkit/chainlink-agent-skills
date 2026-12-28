@@ -113,6 +113,10 @@ The skill validates the selected connection input, reads the [Node API reference
 
 These optional flags explicitly select the [CCIP](references/ccip-diagnostics.md) or [CRE](references/cre-diagnostics.md) node diagnostic guide; natural intent should usually suffice. They do not authorize message execution, workflow editing, deployment, or capability execution. Conclusions distinguish node observations from source-derived implementation facts. One node cannot establish fleet-wide or DON-wide state.
 
+### Requests outside node diagnosis
+
+A CCIP message or lane question without a node target, or a CRE workflow request, is answered directly as the owning domain would — including producing the requested artifact when one is asked for — rather than with a handoff prompt. A request to mutate the node or a product is refused. When the owning skill is unavailable, artifacts use placeholders for every address and chain selector instead of values from memory; see [out-of-scope artifacts](references/out-of-scope-artifacts.md).
+
 ## Continuous behavior
 
 Diagnosis follows useful GET reads, related records, and pagination while requests add evidence. It stops when evidence supports a conclusion, relevant reachable sources are exhausted, a real external blocker prevents progress, or you stop it. There is no skill-defined time, step, page, or retry budget. A repeated cursor or request that adds no evidence is not progress.
