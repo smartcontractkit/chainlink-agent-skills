@@ -57,9 +57,18 @@ judge's instructions. Judges never see the generations, the key, or the skill.
 | Named A/B scenario set | Curated scenarios, such as `mixed-chainlink` | `--skill <id> --scenarios <name>` (reads `evals/<skill>/ab-scenarios/<name>/*.txt`) |
 | Promptfoo cases | "smoke tier", "full suite", or a category filter | `--skill <id> --case-file <path>` for each case |
 
-For promptfoo cases, select cases with the rules in `evals/run-agent-eval.md`,
-then pass each selected `vars.case_file` (resolved under `evals/<skill>/`) as
-`--case-file`.
+For promptfoo cases, run the preflight first and stop on an empty selection
+before any workers start:
+
+```bash
+node evals/lib/preflight.cjs --skill <skill> --tier smoke --json
+```
+
+Use `--tier full` and any category/workflow/case filters as requested. Then
+select cases with the rules in `evals/run-agent-eval.md`, and pass each selected
+`vars.case_file` (resolved under `evals/<skill>/`) as `--case-file`. Record
+`metadata.category`, `vars.workflow`, and the applicable rubric files for each
+case.
 
 Other options:
 
@@ -115,7 +124,22 @@ Read <task file path> and follow it exactly. Write your answer to the output fil
 
 `python3 $S status --run-dir $R` lists missing generations. Re-run those.
 
-### 3. Blind
+### 3. Run deterministic guards
+
+For promptfoo-derived cases, run `evals/check-response.cjs` on both the
+baseline and the skill response, as specified in Step 6 of
+`evals/run-agent-eval.md`:
+
+```bash
+node evals/check-response.cjs --skill <skill> --tier smoke --case cases/<category>/<name>.txt < response.json
+```
+
+Use the same case vars and any trusted harness action evidence. Include
+deterministic failures in each arm's result; an LLM grade cannot override them.
+Named scenario sets and Skillbench prompts have no configured assertions:
+record guards as not run rather than claiming parity for those sets.
+
+### 4. Blind
 
 ```bash
 python3 $S blind --run-dir $R
@@ -132,10 +156,14 @@ The script:
   never putting both orders of one case in the same batch;
 - seals the key in `$R/sealed/assignments.json`.
 
+Re-running `blind` on an already-blinded run needs `--force`. That draws a new
+seed, rewrites `run.json`, and deletes `$R/verdicts/`, because verdicts written
+against the old key would be scored against the new one.
+
 From here until unblinding, do not open `$R/sealed/` and do not read the
 generations.
 
-### 4. Judge
+### 5. Judge
 
 For each batch in `$R/judge/batches.json`, start a fresh subagent:
 
@@ -147,7 +175,7 @@ You are judging anonymous responses. For each packet file below, read it, follow
 
 Run up to 4 judges in parallel.
 
-### 5. Unblind
+### 6. Unblind
 
 ```bash
 python3 $S unblind --run-dir $R
@@ -166,7 +194,7 @@ writes:
 Winner values are `skill`, `baseline`, and `tie`. With both orders, a case
 counts as a win only when both verdicts agree; if they disagree, it is a tie.
 
-### 6. Aggregate
+### 7. Aggregate
 
 Start an aggregator subagent, or do this step yourself. Have it read
 `summary.json` and, where a finding needs context, the generations. It fills

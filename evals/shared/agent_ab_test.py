@@ -24,6 +24,7 @@ import json
 import math
 import random
 import re
+import shutil
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -438,14 +439,28 @@ LEAK_PATTERNS = [
     (re.compile(r"\b(?:the|this|that|your|my) skill\b", re.IGNORECASE), "the docs"),
 ]
 
+# "the skill" is singular and "the docs" is plural, so a following verb has to
+# agree: "The skill says so" -> "The docs say so", not "The docs says so".
+_PLURAL_VERBS = {
+    "says": "say", "states": "state", "specifies": "specify", "recommends": "recommend",
+    "requires": "require", "instructs": "instruct", "tells": "tell", "provides": "provide",
+    "gives": "give", "is": "are", "was": "were", "has": "have", "does": "do",
+}
+_VERB_RE = re.compile(
+    r"\b(the (?:Chainlink )?docs)\s+(" + "|".join(_PLURAL_VERBS) + r")\b", re.IGNORECASE
+)
+
 
 def scrub(text: str) -> tuple[str, int]:
     total = 0
     for pattern, replacement in LEAK_PATTERNS:
         text, n = pattern.subn(lambda m: _match_case(m.group(0), replacement), text)
         total += n
+    text = _VERB_RE.sub(lambda m: f"{m.group(1)} {_PLURAL_VERBS[m.group(2).lower()]}", text)
     # Collapse repeats the replacements can create, e.g. "the docs and the docs".
     text = re.sub(r"\b(the (?:Chainlink )?docs)( and \1)+\b", r"\1", text)
+    # "the docs the docs" and "the Chainlink docs the docs" read as a stutter.
+    text = re.sub(r"\b(the (?:Chainlink )?docs)\s+(?:the\s+)?docs\b", r"\1", text)
     return text, total
 
 
@@ -515,6 +530,13 @@ def cmd_blind(args) -> None:
         sys.exit("error: missing generations:\n  " + "\n  ".join(missing))
     if (run / "sealed" / "assignments.json").exists() and not args.force:
         sys.exit("error: already blinded; pass --force to re-randomize (discards existing verdicts' meaning)")
+    if args.force:
+        # A new seed is what makes the assignment actually change; stale verdicts
+        # would otherwise be scored against the new key.
+        meta["seed"] = random.SystemRandom().randrange(2**31)
+        write_json(run / "run.json", meta)
+        shutil.rmtree(run / "verdicts", ignore_errors=True)
+        print(f"Re-randomizing with seed {meta['seed']}; discarded existing verdicts")
 
     rubric = RUBRIC_PATH.read_text(encoding="utf-8").strip()
     notes_by_skill = {}
@@ -608,6 +630,9 @@ def validate_verdict(data, packet_id: str) -> list[str]:
         errors.append("confidence must be a number in [0, 1]")
     for side in ("A", "B"):
         scores = (data.get("scores") or {}).get(side) or {}
+        extra = sorted(set(scores) - set(CRITERIA))
+        if extra:
+            errors.append(f"scores.{side} has unknown criteria: {', '.join(extra)}")
         for c in CRITERIA:
             v = scores.get(c)
             if not isinstance(v, int) or not 1 <= v <= 5:
@@ -700,7 +725,7 @@ def cmd_unblind(args) -> None:
         winners = {v["winner"] for v in vs}
         consistent = len(winners) == 1
         winner = WINNER_LABEL[vs[0]["winner"] if consistent else "tie"]
-        totals = {c: sum(sum(v["scores"][c].values()) for v in vs) / len(vs) for c in CONDITIONS}
+        totals = {c: sum(sum(v["scores"][c][k] for k in CRITERIA) for v in vs) / len(vs) for c in CONDITIONS}
         crit = {
             c: {k: sum(v["scores"][c][k] for v in vs) / len(vs) for k in CRITERIA} for c in CONDITIONS
         }
