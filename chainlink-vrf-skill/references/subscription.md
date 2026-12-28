@@ -177,11 +177,19 @@ npm install @chainlink/contracts
 
 # Foundry: use a tagged chainlink-evm contracts release
 forge install smartcontractkit/chainlink-evm@contracts-v2.0.0
+
+# Required only when compiling VRFCoordinatorV2_5Mock (tests, local deploy)
+forge install openzeppelin/openzeppelin-contracts@v4.9.6
 ```
 
 ```toml
-remappings = ['@chainlink/contracts/=lib/chainlink-evm/contracts/']
+remappings = [
+  '@chainlink/contracts/=lib/chainlink-evm/contracts/',
+  '@openzeppelin/contracts@4.9.6/=lib/openzeppelin-contracts/contracts/',
+]
 ```
+
+The mock's `SubscriptionAPI.sol` imports `@openzeppelin/contracts@4.9.6/utils/structs/EnumerableSet.sol`, so any project that compiles `VRFCoordinatorV2_5Mock` needs the OpenZeppelin v4.9.6 install and remapping above; a consumer-only project does not. Without them the mock fails with `Source "@openzeppelin/contracts@4.9.6/utils/structs/EnumerableSet.sol" not found`.
 
 The import paths in this skill target the 2.0.0 layout. If you use `@chainlink/contracts@1.5.0`, import the consumer bases and client library from `vrf/dev/`, for example `vrf/dev/VRFConsumerBaseV2Plus.sol` and `vrf/dev/libraries/VRFV2PlusClient.sol`. In both versions, import `VRFCoordinatorV2_5Mock` from `vrf/mocks/VRFCoordinatorV2_5Mock.sol`.
 

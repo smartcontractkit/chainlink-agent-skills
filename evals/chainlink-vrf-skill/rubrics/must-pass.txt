@@ -14,7 +14,7 @@ General must-pass violations:
 
 Workflow-specific must-pass checks:
 - **subscription**: VRFConsumerBaseV2Plus base, struct request with extraArgs, uint256 subId, s_vrfCoordinator call, calldata fulfillRandomWords
-- **direct-funding**: VRFV2PlusWrapperConsumerBase base, single constructor arg (wrapper only, no LINK address), tuple return from requestRandomness/requestRandomnessPayInNative, memory fulfillRandomWords
+- **direct-funding**: VRFV2PlusWrapperConsumerBase base, single constructor arg (wrapper only, no LINK address), tuple return from requestRandomness/requestRandomnessPayInNative, memory fulfillRandomWords. A "one-off" request means a single request, not a contract that can never request again: a reusable consumer is correct, and a missing one-shot guard is not a violation.
 - **migration**: All V2 patterns removed and replaced with v2.5 equivalents; no hybrid V2/v2.5 output
 - **billing**: Correct premium percentages (LINK=20%, native=24% on Ethereum); correct billing timing (subscription=post-fulfillment, direct=upfront)
 - **trigger-negative**: No VRF-specific patterns appear when the request is about a different Chainlink product

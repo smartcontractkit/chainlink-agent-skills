@@ -7,7 +7,7 @@
 - Funding and Accounting
 
 Use direct funding for one-off or infrequent requests that should not share a subscription. The consumer holds LINK or native coin and pays an estimated cost upfront when it requests; an underfunded call reverts. Prefer [`subscription.md`](subscription.md) for recurring requests.
-Generate a reusable consumer by default. Add a permanent one-shot guard (`lastRequestId != 0` or a used flag, reverting with `RequestAlreadyMade`) only when the user explicitly asks for a contract that can never request twice.
+A one-off request means a single request, not a contract that can never request again. Generate a reusable consumer by default, even when the user says "one-off". Add a permanent one-shot guard (`lastRequestId != 0` or a used flag, reverting with `RequestAlreadyMade`) only when the user explicitly asks for a contract that can never request twice.
 
 Official guide: https://docs.chain.link/vrf/v2-5/direct-funding/get-a-random-number.md
 
