@@ -62,6 +62,15 @@ x-assertions:
             effort: medium
       metric: triggering
       value: file://rubrics/triggering-negative.txt
+  artifact_asserts: &artifact_asserts
+    - type: llm-rubric
+      provider:
+        id: '{{ env.PROMPTFOO_GRADER_PROVIDER or "openai:gpt-6.1-sol" }}'
+        config:
+          reasoning:
+            effort: medium
+      metric: correctness
+      value: file://rubrics/artifact-correctness.txt
 
 prompts:
   - id: file://prompts/baseline.js
@@ -124,6 +133,16 @@ tests:
       expected_trigger: "yes"
     metadata: { workflow: setup, category: functional, smoke: true }
     assert: *functional_asserts
+
+  - description: functional / explicit CCIP sender artifact
+    vars:
+      case_file: cases/functional/ccip-sender-artifact-01.txt
+      reference_files:
+        - references/out-of-scope-artifacts.md
+      workflow: ccip-artifact
+      expected_trigger: "yes"
+    metadata: { workflow: ccip-artifact, category: functional, smoke: true }
+    assert: *artifact_asserts
 
   - description: trigger-positive / skill feedback
     vars:

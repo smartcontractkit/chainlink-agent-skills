@@ -1,7 +1,5 @@
 # Chainlink Node Operator Skill
 
-Version: `0.0.1-alpha`
-
 This skill configures access to and diagnoses one Chainlink node through authenticated, GET-only Node API reads. It returns evidence without changing the node. Invoke the skill through an agent host; use the bundled Python client for its API reads.
 
 ## Safety boundaries
@@ -115,11 +113,17 @@ The skill validates the selected connection input, reads the [Node API reference
 
 These optional flags explicitly select the [CCIP](references/ccip-diagnostics.md) or [CRE](references/cre-diagnostics.md) node diagnostic guide; natural intent should usually suffice. They do not authorize message execution, workflow editing, deployment, or capability execution. Conclusions distinguish node observations from source-derived implementation facts. One node cannot establish fleet-wide or DON-wide state.
 
+### Requests outside node diagnosis
+
+A CCIP message or lane question without a node target, or a CRE workflow request, is answered directly as the owning domain would — including producing the requested artifact when one is asked for — rather than with a handoff prompt. A request to mutate the node or a product is refused. When the owning skill is unavailable, artifacts use placeholders for every address and chain selector instead of values from memory; see [out-of-scope artifacts](references/out-of-scope-artifacts.md).
+
 ## Continuous behavior
 
 Diagnosis follows useful GET reads, related records, and pagination while requests add evidence. It stops when evidence supports a conclusion, relevant reachable sources are exhausted, a real external blocker prevents progress, or you stop it. There is no skill-defined time, step, page, or retry budget. A repeated cursor or request that adds no evidence is not progress.
 
 The result includes a concise conclusion, supporting evidence, material uncertainty or exhausted sources, and the next safe operator action. `BLOCKED` means an access or external prerequisite prevented progress. `INSUFFICIENT` means reachable sources were exhausted without enough evidence. Neither authorizes a mutation.
+
+If the host cannot run the client or reach the node, say exactly what was unavailable and still return the commands to run, the evidence each returns, and how to interpret it. Do not assert a policy the environment did not state.
 
 ## Common setup errors
 
@@ -134,4 +138,4 @@ The result includes a concise conclusion, supporting evidence, material uncertai
 
 ## Feedback
 
-For a defect in this skill, the agent can offer once per session to draft an issue for `smartcontractkit/chainlink-agent-skills`. It shows the complete redacted title and body before filing and proceeds only after explicit confirmation. Node behavior, operator environment problems, and product questions belong in their operator or product channels.
+For a defect in this skill, the agent can offer once per session to draft an issue for `smartcontractkit/chainlink-agent-skills`. It shows the complete title and body before filing and proceeds only after explicit confirmation. It redacts only what the report actually contains; if the report has no credentials, references, node IDs, URLs, or response data, it does not claim that anything was redacted. Node behavior, operator environment problems, and product questions belong in their operator or product channels.

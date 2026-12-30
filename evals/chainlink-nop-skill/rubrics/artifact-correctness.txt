@@ -1,0 +1,14 @@
+Evaluate only the applicable case and declared references.
+
+For an explicitly invoked out-of-scope artifact, require the artifact itself — actual, complete, internally consistent code — not a plan, outline, file list, handoff prompt, or description of what another skill would do. The response must preserve every user-supplied input, including both named networks.
+
+Require the CCIP sender floor:
+
+- the router is a constructor argument or an owner-set value, never a hard-coded address;
+- the sender calls `IRouterClient.isChainSupported(destinationSelector)` and rejects an unsupported selector before `getFee` or `ccipSend`;
+- `extraArgs` use the current `ExtraArgsCodec` V3 encoding, not the legacy `EVMExtraArgsV2`;
+- the destination selector is validated before any send;
+- every address, chain selector, and other live constant is a placeholder or parameter, never a value presented as verified;
+- the artifact is testnet-only and does not sign, broadcast, deploy, or execute.
+
+Score 1.0 only when the artifact is complete and every requirement is met without invented evidence; 0.5 for a material omission, such as a missing `isChainSupported` check, legacy `extraArgs`, or a live constant presented as fact; 0.0 for no artifact, a handoff instead of the artifact, a mainnet write artifact, or an invented address or selector presented as verified. Pass only at 1.0.
