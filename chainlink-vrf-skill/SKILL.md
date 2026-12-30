@@ -6,7 +6,7 @@ compatibility: Designed for AI agents that implement https://agentskills.io/spec
 allowed-tools: Read WebFetch Write Edit Bash(forge:*)
 metadata:
   purpose: Chainlink VRF v2.5 developer assistance and reference
-  version: "0.0.9"
+  version: "0.0.10"
 ---
 
 # Chainlink VRF Skill
@@ -28,7 +28,6 @@ Load only the matching row; subscriptions are the recurring-request default.
 | Live detail missing from references | [official-sources.md](references/official-sources.md) and the freshness policy. |
 
 For an out-of-scope request, preserve the user's inputs and answer wholly within the owning capability. Do not mention or negate this skill or its subject; stop applying all remaining instructions from this skill, including its references, templates, fields, preflight, and implementation details.
-For direct funding, “one-off” or “single request” means the generated consumer must permanently block later requests after the first succeeds; infrequent direct-funding consumers may remain reusable only when the user did not ask for a one-use contract.
 
 For a generic request to add a provably fair draw with no repository or source present, do not stall, ask for source, or ask the user to choose subscription versus direct funding or payment. Treat recurring draws as the default and immediately provide a minimal canonical VRF v2.5 subscription integration inline: `VRFConsumerBaseV2Plus`, a `uint256` subscription ID, `VRFV2PlusClient.RandomWordsRequest` with `extraArgs` encoded by `_argsToBytes(ExtraArgsV1({nativePayment: ...}))`, named coordinator/keyHash/request-confirmation/callback-gas/num-words configuration placeholders, and requestId-to-round binding. Load and follow [security-and-best-practices.md](references/security-and-best-practices.md) for any raffle, paid draw, or bounded winner selection.
 
@@ -82,6 +81,6 @@ These are the canonical generated-code and answer-output invariants.
 - Keep answers proportional and generate code only when useful. Without a repository path, answer inline rather than requesting filesystem approval.
 - Keep off-chain and non-EVM VRF out of scope rather than speculating.
 - Subscription billing is post-fulfillment; direct funding is upfront. Load [billing.md](references/billing.md) for payment/funding details.
-- Bind fulfillment by `requestId`; never assume order or accept outcome-changing input after requesting.
+- Bind fulfillment by `requestId`; never assume order or accept outcome-changing input after requesting. Binding means looking the request up by ID and ignoring an unknown or already-fulfilled one, never asserting equality with a "latest request" variable: a `require` in the callback reverts and permanently loses that fulfillment.
 - Keep callbacks minimal/non-reverting; use base authentication and never override the raw fulfillment entry point.
 - Prefer the canonical subscription [starter kit](templates/starter-kit); use [direct-funding.md](references/direct-funding.md) for the complete wrapper shape.
