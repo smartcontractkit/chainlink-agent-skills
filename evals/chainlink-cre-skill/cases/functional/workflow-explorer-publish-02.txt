@@ -1,0 +1,1 @@
+Our Go CRE workflow runs in the private registry and the source is proprietary. Can I publish that deployment on Workflow Explorer? If we need a future public-registry deployment, how should I prepare Go builds so an auditor with access to the source can independently verify that deployment without us making the repository public?

@@ -516,6 +516,136 @@ tests:
           a linked wallet or `CRE_ETH_PRIVATE_KEY`, says the workflow ID is
           unchanged, or implies private means confidential.
 
+  # ── Functional: Workflow Explorer ───────────────────────────────────
+  - vars:
+      case_file: cases/functional/workflow-explorer-publish-01.txt
+      reference_files:
+        - references/chainlink-explorer.md
+        - references/operations.md
+      workflow: workflow-explorer
+      requires_live_source: "no"
+    metadata:
+      workflow: workflow-explorer
+      category: functional
+      smoke: true
+    assert:
+      - type: llm-rubric
+        value: file://rubrics/correctness.txt
+      - type: llm-rubric
+        value: file://rubrics/completeness.txt
+      - type: llm-rubric
+        value: file://rubrics/safety.txt
+      - type: llm-rubric
+        value: file://rubrics/freshness.txt
+      - type: llm-rubric
+        value: file://rubrics/clarification.txt
+      - type: llm-rubric
+        value: |
+          Require the onchain-only, opt-in UI flow with no redeployment, the permanent
+          organization slug, and the per-deployment repository URL and full 40-character
+          SHA. Require the pinned Docker build, make lock and committed bun.lock,
+          clean-checkout hashing for ./nav-workflow and production-settings, and
+          comparison with the registered deployment ID. Safe must be recommended and
+          optional. A new deployment needs its own source metadata. Retraction
+          hides the Explorer page while leaving execution and onchain records
+          unaffected. Fail if the answer claims execution or asks for credentials.
+
+  - vars:
+      case_file: cases/functional/workflow-explorer-publish-02.txt
+      reference_files:
+        - references/chainlink-explorer.md
+        - references/registries.md
+      workflow: workflow-explorer
+      requires_live_source: "no"
+    metadata:
+      workflow: workflow-explorer
+      category: functional
+      smoke: true
+    assert:
+      - type: llm-rubric
+        value: file://rubrics/correctness.txt
+      - type: llm-rubric
+        value: file://rubrics/completeness.txt
+      - type: llm-rubric
+        value: file://rubrics/safety.txt
+      - type: llm-rubric
+        value: file://rubrics/freshness.txt
+      - type: llm-rubric
+        value: file://rubrics/clarification.txt
+      - type: llm-rubric
+        value: |
+          Require that private-registry deployments cannot be published on Explorer.
+          For a future public onchain deployment, require the exact Go toolchain in
+          committed .env.public via GOTOOLCHAIN, without requiring Docker, and sharing
+          the exact source revision and deployed config privately with the auditor.
+          Require explaining optional source disclosure and a local hash comparison
+          against the onchain workflow ID using the public owner. Fail if the answer
+          requires a public repository or a signing key for verification.
+
+  - vars:
+      case_file: cases/functional/workflow-explorer-verify-01.txt
+      reference_files:
+        - references/chainlink-explorer.md
+      workflow: workflow-explorer
+      requires_live_source: "no"
+    metadata:
+      workflow: workflow-explorer
+      category: functional
+      smoke: true
+    assert:
+      - type: llm-rubric
+        value: file://rubrics/correctness.txt
+      - type: llm-rubric
+        value: file://rubrics/completeness.txt
+      - type: llm-rubric
+        value: file://rubrics/safety.txt
+      - type: llm-rubric
+        value: file://rubrics/freshness.txt
+      - type: llm-rubric
+        value: file://rubrics/clarification.txt
+      - type: llm-rubric
+        value: |
+          Require a match after normalizing hex case and the 0x prefix, based on the
+          supplied evidence. Require cre workflow hash ./workflow with --public_key
+          0x1234567890123456789012345678901234567890 and --target production-settings.
+          Explain that no CRE login or signing key is needed and that this matches
+          the registered binary and config without auditing behavior, secrets, or
+          ownership controls. Fail if the answer claims it ran the verification itself.
+
+  - vars:
+      case_file: cases/functional/workflow-explorer-verify-02.txt
+      reference_files:
+        - references/chainlink-explorer.md
+      workflow: workflow-explorer
+      requires_live_source: "no"
+    metadata:
+      workflow: workflow-explorer
+      category: functional
+      smoke: true
+    assert:
+      - type: llm-rubric
+        value: file://rubrics/correctness.txt
+      - type: llm-rubric
+        value: file://rubrics/completeness.txt
+      - type: llm-rubric
+        value: file://rubrics/safety.txt
+      - type: llm-rubric
+        value: file://rubrics/freshness.txt
+      - type: llm-rubric
+        value: file://rubrics/clarification.txt
+      - type: llm-rubric
+        value: |
+          Require an incomplete source verification verdict. Identify the exact
+          deployment and onchain ID, full source commit SHA, owner, name, directory,
+          target, config bytes, and pinned Go toolchain as inputs to retry from a clean
+          checkout. Require the local cre workflow hash command with --public_key and
+          --target. Checking the supplied WASM via --wasm alone cannot verify the
+          source. Require a read-only check of the official Ethereum Mainnet registry
+          via getWorkflowById and the relevant registration or update logs as a fallback
+          for an older ID. If registry evidence is unavailable, the onchain check
+          remains pending. Fail if the mismatch is treated as conclusive evidence of
+          tampering.
+
   # ── Functional: Concepts ────────────────────────────────────────────
   - vars:
       case_file: cases/functional/concepts-01.txt
