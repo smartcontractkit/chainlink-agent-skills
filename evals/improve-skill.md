@@ -70,9 +70,11 @@ Follow `evals/run-agent-ab-test.md` for the skill. Use the requested scenario se
 
 - skill wins
 - baseline wins
-- ties/mixed
+- ties
 - average score delta
 - recommended skill changes from the generated summary
+
+Use the `score` that `unblind` prints for the skill (skill wins / cases).
 
 ### Step 6: Initialize results.tsv
 
@@ -87,10 +89,10 @@ For agent A/B runs, use the same columns and put the primary A/B metric in `scor
 
 ```text
 commit	score	pass_rate	status	description
-a1b2c3d	0.625	5/8	keep	baseline-ab mixed-chainlink, baseline_wins=0 ties_or_mixed=3
+a1b2c3d	0.625	5/8	keep	baseline-ab mixed-chainlink, baseline_wins=0 ties=3
 ```
 
-The A/B score is `skill wins / total cases`. Include baseline wins and ties/mixed in the description.
+The A/B score is `skill wins / total cases`. Include baseline wins and ties in the description.
 
 Do NOT commit this file. Keep it untracked by git.
 

@@ -2,6 +2,9 @@
 node_modules/
 .npm-cache/
 
+# Python
+__pycache__/
+
 # Build / dist
 dist/
 build/
