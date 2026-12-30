@@ -67,7 +67,7 @@ const configSchema = z.object({
 })
 ```
 
-This is a hostname-shape check, not full URL validation or a security boundary. It accepts `https://testnet.perpl.xyz` and rejects paths, ports, queries, fragments, and trailing slashes. Adapt the check to the app's allowed inputs, or use an explicit allowlist of trusted origins. Do not silently drop validation or replace `.url()` with a refine that still calls `new URL()`. Confirm the chosen schema in CRE simulation; a host-only test does not prove WASM compatibility. See [simulation.md](simulation.md) for the symptom and command.
+This is a hostname-shape check, not full URL validation or a security boundary. It accepts `https://testnet.example.invalid` and rejects paths, ports, queries, fragments, and trailing slashes. Adapt the check to the app's allowed inputs, or use an explicit allowlist of trusted origins. Do not silently drop validation or replace `.url()` with a refine that still calls `new URL()`. Confirm the chosen schema in CRE simulation; a host-only test does not prove WASM compatibility. See [simulation.md](simulation.md) for the symptom and command.
 
 Response/capability code appears synchronous:
 

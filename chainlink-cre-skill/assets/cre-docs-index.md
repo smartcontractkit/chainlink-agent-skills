@@ -28,14 +28,13 @@ URL-only map of every indexed CRE destination. Fetch only the smallest relevant 
 
 ## Account and organization
 
-- https://docs.chain.link/cre/account.md
-- https://docs.chain.link/cre/account/cli-login.md
-- https://docs.chain.link/cre/account/creating-account.md
-- https://docs.chain.link/cre/account/managing-auth.md
-- https://docs.chain.link/cre/organization.md
-- https://docs.chain.link/cre/organization/inviting-members.md
-- https://docs.chain.link/cre/organization/linking-keys.md
-- https://docs.chain.link/cre/organization/understanding-organizations.md
+- https://docs.chain.link/chainlink-platform/getting-started.md
+- https://docs.chain.link/chainlink-platform/creating-an-account.md
+- https://docs.chain.link/cre/guides/cli/cli-login.md
+- https://docs.chain.link/cre/guides/cli/managing-auth.md
+- https://docs.chain.link/chainlink-platform/understanding-organizations.md
+- https://docs.chain.link/chainlink-platform/inviting-team-members.md
+- https://docs.chain.link/cre/guides/operations/linking-wallet-keys.md
 
 ## Capabilities and concepts
 

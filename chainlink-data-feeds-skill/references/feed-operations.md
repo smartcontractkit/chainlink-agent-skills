@@ -28,19 +28,19 @@ Do not use this workflow for basic price feed reading, feed address lookup, or D
 
 ## L2 Sequencer Uptime Feed
 
-On L2 rollups, sequencer downtime breaks normal read/write access and can leave stale data in the pipeline. Any contract that reads a price feed on a supported L2 must check the sequencer uptime feed before trusting the price.
+On an L2 rollup, sequencer downtime can delay price updates and prevent users from reacting through the normal transaction path. The sequencer uptime feed reports sequencer availability and the time of the last status change. Use it to gate price-sensitive actions on supported L2s.
 
 ### Canonical consumer
 
-Use [`DataConsumerWithSequencerCheck`](reading-price-feeds.md#l2-sequencer-uptime-check), which checks `answer != 0`, enforces the 3600-second recovery grace period, then validates price freshness and bounds.
+Use [`DataConsumerWithSequencerCheck`](reading-price-feeds.md#l2-sequencer-uptime-check). It rejects nonzero status, checks the configured recovery grace period, and validates price freshness and bounds.
 
 ### Critical implementation details
 
-1. The sequencer uptime feed uses `AggregatorV2V3Interface`, NOT `AggregatorV3Interface`. Using the wrong interface will compile but may produce incorrect behavior.
-2. `answer == 0` means the sequencer is up. `answer == 1` means the sequencer is down. This is inverted from what many developers expect.
-3. `startedAt` is the timestamp when the status last changed, not the timestamp of the current round.
-4. The grace period prevents trusting price data immediately after sequencer recovery. Stale data may still be in the pipeline while the sequencer catches up. One hour (3600 seconds) is the standard default.
-5. Always combine the sequencer check with staleness and sanity checks on the price feed itself (`updatedAt` freshness, `price > 0`).
+1. Use `AggregatorV2V3Interface` with the official uptime proxy for the target network.
+2. `answer == 0` means the sequencer is up. `answer == 1` means it is down. Reject any nonzero status when the action requires a trusted price.
+3. Compute time since recovery from the status change timestamp `startedAt`. Reject zero or future timestamps. On Arbitrum, zero can indicate an uninitialized uptime feed.
+4. One hour (3600 seconds) is the Chainlink example recovery window. Choose the production grace period for the chain and action so users have time to react and price updates have time to recover.
+5. Validate the price feed's own `updatedAt` and price bounds separately, including after the grace period. [Chainlink L2 Sequencer Uptime Feeds](https://docs.chain.link/data-feeds/l2-sequencer-feeds)
 
 ### Update mechanics
 
@@ -53,7 +53,7 @@ Proxy addresses available for: Arbitrum, Base, Celo, Mantle, MegaETH, Metis, OP,
 
 ### Decision path
 
-If the consumer is on a supported L2: add the sequencer uptime check. If on Ethereum L1 or a network without a sequencer: omit the check but retain staleness and sanity validation.
+On a supported L2, block price-dependent liquidations, borrowing, price-sensitive collateral withdrawals, and oracle-priced trades during downtime or the recovery grace period. A price-independent repayment or collateral top-up can remain available if its execution path avoids any stale price dependency. Read-only dashboards can display the last observation with outage and age indicators. On Ethereum L1 or a network without a sequencer, apply the price checks alone.
 
 ## Feed Deprecation
 

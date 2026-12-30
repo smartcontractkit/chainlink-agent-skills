@@ -66,6 +66,6 @@ Linking requires login, a funded wallet, and `CRE_ETH_PRIVATE_KEY` available to 
 ## Sources
 
 - https://docs.chain.link/cre/getting-started/cli-installation.md
-- https://docs.chain.link/cre/account.md
-- https://docs.chain.link/cre/organization.md
+- https://docs.chain.link/chainlink-platform/creating-an-account.md
+- https://docs.chain.link/chainlink-platform/understanding-organizations.md
 - https://docs.chain.link/cre/getting-started/overview.md
